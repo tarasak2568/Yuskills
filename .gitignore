@@ -1,0 +1,16 @@
+# Workspace & local artifacts
+debug.log
+*.log
+.claude/
+reports/
+document-automation/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini

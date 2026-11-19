@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  หน้าเทียบแนวทางดีไซน์ 3 แบบ
+  วิธีใช้: คัดลอกไฟล์นี้ไปเป็น design-preview.html ในโปรเจกต์ของผู้ใช้ แล้วแก้ 4 จุด
+    1. <title> และหัวหน้า (.page-head) — ใส่ชื่อธุรกิจจริง
+    2. ลิงก์ Google Fonts — โหลดเฉพาะฟอนต์ที่ 3 แนวนี้ใช้
+    3. ค่า token ใน .dir-a / .dir-b / .dir-c — สี ฟอนต์ รูปทรงของแต่ละแนว
+    4. ข้อความในแต่ละ .phone และ .spec — ใช้ข้อความจริงของธุรกิจ ไม่ใช้ข้อความสมมติ
+  รหัสสีใต้แถบสีอ่านจาก token อัตโนมัติ ไม่ต้องพิมพ์ซ้ำ
+  อยากให้ 3 แนวต่างกันมากขึ้น แก้โครง HTML ใน .phone ของแต่ละแนวได้เลย (สลับรูปขึ้นก่อน เพิ่มแถบ .m-strip ฯลฯ)
+-->
+<title>แนวทางดีไซน์ 3 แบบ — ชื่อธุรกิจ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;600&family=Kanit:wght@600;800&family=Pridi:wght@500&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* ---------- token ของแต่ละแนว (แก้ตรงนี้) ---------- */
+  .dir-a {
+    --bg: #FFFFFF; --surface: #F6F7F9; --text: #111827; --muted: #5B6472;
+    --primary: #2563EB; --on-primary: #FFFFFF; --accent: #F59E0B; --on-accent: #111827; --border: #E5E7EB;
+    --font-head: "IBM Plex Sans Thai", system-ui, sans-serif; --font-body: "IBM Plex Sans Thai", system-ui, sans-serif;
+    --head-weight: 600; --title-size: 1.75rem;
+    --radius: 12px; --btn-radius: 10px; --border-w: 1px; --shadow: none;
+    --hero-align: left; --actions-justify: flex-start;
+  }
+  .dir-b {
+    --bg: #FFFFFF; --surface: #F2F2F2; --text: #0A0A0A; --muted: #616161;
+    --primary: #0A0A0A; --on-primary: #FFFFFF; --accent: #E5FF00; --on-accent: #0A0A0A; --border: #0A0A0A;
+    --font-head: "Kanit", system-ui, sans-serif; --font-body: "Bai Jamjuree", system-ui, sans-serif;
+    --head-weight: 800; --title-size: 2.25rem;
+    --radius: 0px; --btn-radius: 0px; --border-w: 2px; --shadow: 4px 4px 0 #0A0A0A;
+    --hero-align: left; --actions-justify: flex-start;
+  }
+  .dir-c {
+    --bg: #FAF5EC; --surface: #FFFFFF; --text: #2F2A22; --muted: #6B6253;
+    --primary: #5B7A4B; --on-primary: #FFFFFF; --accent: #A8562A; --on-accent: #FFFFFF; --border: #E6DCCB;
+    --font-head: "Pridi", Georgia, serif; --font-body: "Sarabun", system-ui, sans-serif;
+    --head-weight: 500; --title-size: 1.875rem;
+    --radius: 18px; --btn-radius: 999px; --border-w: 1px; --shadow: 0 6px 18px rgba(90, 70, 40, .10);
+    --hero-align: center; --actions-justify: center;
+  }
+
+  /* ---------- กรอบหน้าเทียบ (ไม่ต้องแก้) ---------- */
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: "IBM Plex Sans Thai", system-ui, sans-serif;
+    background: #ECEEF1; color: #1B1F27; line-height: 1.7;
+    padding: clamp(16px, 3vw, 40px);
+  }
+  .page-head { max-width: 1280px; margin: 0 auto 28px; }
+  .page-head h1 { font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.35; text-wrap: balance; }
+  .page-head p { color: #5A6372; max-width: 65ch; margin-top: 6px; }
+  .grid {
+    display: grid; gap: 24px; align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    max-width: 1280px; margin: 0 auto;
+  }
+  .dir {
+    background: #fff; border-radius: 18px; padding: 16px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 8px 24px rgba(0, 0, 0, .06);
+  }
+  .dir__label { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+  .dir__letter {
+    flex: none; width: 40px; height: 40px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: #1B1F27; color: #fff; font-weight: 600; font-size: 1.1rem;
+  }
+  .dir__label h2 { font-size: 1.1rem; line-height: 1.3; }
+  .dir__label p { font-size: .875rem; color: #5A6372; }
+
+  /* ---------- เว็บจำลอง (ใช้ token ของแต่ละแนว) ---------- */
+  .phone {
+    background: var(--bg); color: var(--text); font-family: var(--font-body);
+    border-radius: 14px; overflow: hidden; border: 1px solid rgba(0, 0, 0, .12);
+  }
+  .m-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 18px; border-bottom: var(--border-w) solid var(--border);
+  }
+  .m-logo { font-family: var(--font-head); font-weight: var(--head-weight); font-size: 1.05rem; }
+  .m-menu { font-size: .875rem; color: var(--muted); }
+  .m-strip {
+    background: var(--accent); color: var(--on-accent);
+    padding: 8px 18px; font-weight: 600; font-size: .875rem;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    border-bottom: var(--border-w) solid var(--border);
+  }
+  .m-hero { padding: 28px 18px 22px; text-align: var(--hero-align); }
+  .m-eyebrow { font-size: .875rem; color: var(--muted); margin-bottom: 8px; }
+  .m-title {
+    font-family: var(--font-head); font-weight: var(--head-weight);
+    font-size: var(--title-size); line-height: 1.3; text-wrap: balance;
+  }
+  .m-lead { color: var(--muted); margin-top: 10px; }
+  .m-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; justify-content: var(--actions-justify); }
+  .m-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 20px; font-weight: 600; text-decoration: none;
+    border-radius: var(--btn-radius); border: var(--border-w) solid var(--primary);
+    background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow);
+  }
+  .m-btn--ghost { background: transparent; color: var(--text); border-color: var(--border); box-shadow: none; }
+  .m-image {
+    margin-top: 22px; aspect-ratio: 4 / 3; display: grid; place-items: center;
+    border-radius: var(--radius); border: var(--border-w) solid var(--border);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 22%, var(--surface)), var(--surface));
+    color: var(--muted); font-size: .875rem;
+  }
+  .m-image img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+  .m-cards { display: grid; gap: 10px; padding: 0 18px 22px; }
+  .m-card {
+    background: var(--surface); border: var(--border-w) solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  .m-card b { display: block; font-family: var(--font-head); font-weight: var(--head-weight); }
+  .m-card span { color: var(--muted); font-size: .9375rem; }
+
+  /* ---------- สเปกใต้เว็บจำลอง ---------- */
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+  .swatch { font-size: .75rem; color: #5A6372; text-align: center; line-height: 1.4; }
+  .swatch i { display: block; height: 36px; border-radius: 8px; border: 1px solid rgba(0, 0, 0, .14); margin-bottom: 4px; }
+  .swatch code { display: block; font-family: ui-monospace, Consolas, monospace; color: #1B1F27; }
+  .spec { margin-top: 14px; font-size: .9375rem; display: grid; gap: 6px; }
+  .spec div { display: grid; grid-template-columns: 6.5em 1fr; gap: 8px; }
+  .spec dt { color: #5A6372; }
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <h1>แนวทางดีไซน์ 3 แบบ สำหรับ ชื่อธุรกิจ</h1>
+  <p>ดูทั้ง 3 แบบแล้วบอกตัวอักษรที่ชอบ (A, B หรือ C) จะผสมกันก็ได้ เช่น "สีของ B กับฟอนต์ของ A"</p>
+</header>
+
+<main class="grid">
+
+  <!-- ================= แนว A ================= -->
+  <article class="dir dir-a">
+    <div class="dir__label">
+      <span class="dir__letter">A</span>
+      <div><h2>มินิมอลสะอาด</h2><p>โปร่ง · ชัดเจน · มืออาชีพ</p></div>
+    </div>
+    <div class="phone">
+      <div class="m-nav"><span class="m-logo">ชื่อแบรนด์</span><span class="m-menu">เมนู</span></div>
+      <section class="m-hero">
+        <p class="m-eyebrow">ประเภทธุรกิจ · จุดเด่นสั้น ๆ</p>
+        <h3 class="m-title">หัวข้อหลักบอกว่าทำอะไร ให้ใคร</h3>
+        <p class="m-lead">ประโยครองขยายความ บอกประโยชน์ที่ลูกค้าได้ ไม่เกินสองบรรทัด</p>
+        <div class="m-actions"><a class="m-btn" href="#">ปุ่มหลัก</a><a class="m-btn m-btn--ghost" href="#">ปุ่มรอง</a></div>
+        <div class="m-image">รูปหลัก</div>
+      </section>
+      <section class="m-cards">
+        <div class="m-card"><b>จุดขายข้อ 1</b><span>คำอธิบายสั้นหนึ่งบรรทัด</span></div>
+        <div class="m-card"><b>จุดขายข้อ 2</b><span>คำอธิบายสั้นหนึ่งบรรทัด</span></div>
+      </section>
+    </div>
+    <div class="swatches">
+      <div class="swatch" data-token="bg"><i></i>bg<code></code></div>
+      <div class="swatch" data-token="text"><i></i>text<code></code></div>
+      <div class="swatch" data-token="primary"><i></i>primary<code></code></div>
+      <div class="swatch" data-token="accent"><i></i>accent<code></code></div>
+    </div>
+    <dl class="spec">
+      <div><dt>ฟอนต์</dt><dd>IBM Plex Sans Thai ทั้งหัวข้อและเนื้อหา</dd></div>
+      <div><dt>รูปทรง</dt><dd>มุมมนพอดี เส้นบาง ไม่มีเงา</dd></div>
+      <div><dt>เหมาะเพราะ</dt><dd>เหตุผลที่แนวนี้เข้ากับธุรกิจนี้</dd></div>
+      <div><dt>ข้อแลกเปลี่ยน</dt><dd>สิ่งที่ต้องยอมแลกถ้าเลือกแนวนี้</dd></div>
+    </dl>
+  </article>
+
+  <!-- ================= แนว B ================= -->
+  <article class="dir dir-b">
+    <div class="dir__label">
+      <span class="dir__letter">B</span>
+      <div><h2>สตรีท / แฟชั่น</h2><p>แรง · ชัด · มีทัศนคติ</p></div>
+    </div>
+    <div class="phone">
+      <div class="m-nav"><span class="m-logo">ชื่อแบรนด์</span><span class="m-menu">เมนู</span></div>
+      <div class="m-strip">ข้อความโปรโมชั่นหรือข่าวสั้น ★ ส่งฟรี ★ สั่งขั้นต่ำน้อย</div>
+      <section class="m-hero">
+        <h3 class="m-title">หัวข้อสั้น ตัวใหญ่ จำง่าย</h3>
+        <p class="m-lead">ประโยครองขยายความ บอกประโยชน์ที่ลูกค้าได้ ไม่เกินสองบรรทัด</p>
+        <div class="m-actions"><a class="m-btn" href="#">ปุ่มหลัก</a><a class="m-btn m-btn--ghost" href="#">ปุ่มรอง</a></div>
+        <div class="m-image">รูปหลัก</div>
+      </section>
+      <section class="m-cards">
+        <div class="m-card"><b>จุดขายข้อ 1</b><span>คำอธิบายสั้นหนึ่งบรรทัด</span></div>
+        <div class="m-card"><b>จุดขายข้อ 2</b><span>คำอธิบายสั้นหนึ่งบรรทัด</span></div>
+      </section>
+    </div>
+    <div class="swatches">
+      <div class="swatch" data-token="bg"><i></i>bg<code></code></div>
+      <div class="swatch" data-token="text"><i></i>text<code></code></div>
+      <div class="swatch" data-token="primary"><i></i>primary<code></code></div>
+      <div class="swatch" data-token="accent"><i></i>accent<code></code></div>
+    </div>
+    <dl class="spec">
+      <div><dt>ฟอนต์</dt><dd>Kanit ตัวหนา (หัวข้อ) + Bai Jamjuree (เนื้อหา)</dd></div>
+      <div><dt>รูปทรง</dt><dd>เหลี่ยม เส้นขอบหนา เงาแข็ง</dd></div>
+      <div><dt>เหมาะเพราะ</dt><dd>เหตุผลที่แนวนี้เข้ากับธุรกิจนี้</dd></div>
+      <div><dt>ข้อแลกเปลี่ยน</dt><dd>สิ่งที่ต้องยอมแลกถ้าเลือกแนวนี้</dd></div>
+    </dl>
+  </article>
+
+  <!-- ================= แนว C ================= -->
+  <article class="dir dir-c">
+    <div class="dir__label">
+      <span class="dir__letter">C</span>
+      <div><h2>อบอุ่นธรรมชาติ</h2><p>ละมุน · จริงใจ · ทำมือ</p></div>
+    </div>
+    <div class="phone">
+      <div class="m-nav"><span class="m-logo">ชื่อแบรนด์</span><span class="m-menu">เมนู</span></div>
+      <section class="m-hero">
+        <div class="m-image" style="margin-top:0; margin-bottom:22px">รูปหลัก</div>
+        <p class="m-eyebrow">ประเภทธุรกิจ · จุดเด่นสั้น ๆ</p>
+        <h3 class="m-title">หัวข้อหลักบอกว่าทำอะไร ให้ใคร</h3>
+        <p class="m-lead">ประโยครองขยายความ บอกประโยชน์ที่ลูกค้าได้ ไม่เกินสองบรรทัด</p>
+        <div class="m-actions"><a class="m-btn" href="#">ปุ่มหลัก</a><a class="m-btn m-btn--ghost" href="#">ปุ่มรอง</a></div>
+      </section>
+      <section class="m-cards">
+        <div class="m-card"><b>จุดขายข้อ 1</b><span>คำอธิบายสั้นหนึ่งบรรทัด</span></div>
+        <div class="m-card"><b>จุดขายข้อ 2</b><span>คำอธิบายสั้นหนึ่งบรรทัด</span></div>
+      </section>
+    </div>
+    <div class="swatches">
+      <div class="swatch" data-token="bg"><i></i>bg<code></code></div>
+      <div class="swatch" data-token="text"><i></i>text<code></code></div>
+      <div class="swatch" data-token="primary"><i></i>primary<code></code></div>
+      <div class="swatch" data-token="accent"><i></i>accent<code></code></div>
+    </div>
+    <dl class="spec">
+      <div><dt>ฟอนต์</dt><dd>Pridi (หัวข้อ) + Sarabun (เนื้อหา)</dd></div>
+      <div><dt>รูปทรง</dt><dd>มนมาก ปุ่มทรงแคปซูล เงานุ่ม</dd></div>
+      <div><dt>เหมาะเพราะ</dt><dd>เหตุผลที่แนวนี้เข้ากับธุรกิจนี้</dd></div>
+      <div><dt>ข้อแลกเปลี่ยน</dt><dd>สิ่งที่ต้องยอมแลกถ้าเลือกแนวนี้</dd></div>
+    </dl>
+  </article>
+
+</main>
+
+<script>
+  // เติมสีและรหัสสีใต้เว็บจำลองจาก token ของแต่ละแนว
+  document.querySelectorAll('.dir').forEach(function (dir) {
+    var styles = getComputedStyle(dir);
+    dir.querySelectorAll('.swatch').forEach(function (swatch) {
+      var value = styles.getPropertyValue('--' + swatch.dataset.token).trim();
+      swatch.querySelector('i').style.background = value;
+      swatch.querySelector('code').textContent = value.toUpperCase();
+    });
+  });
+</script>
+</body>
+</html>

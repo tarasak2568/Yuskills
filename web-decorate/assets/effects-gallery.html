@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แกลเลอรีลูกเล่นแต่งเว็บ</title>
+<!--
+  แกลเลอรีลูกเล่นแต่งเว็บ — ทั้งตัวอย่างให้ดู และแหล่งโค้ดที่คัดลอกไปใช้
+
+  วิธีหยิบไปใช้: ค้นรหัส เช่น "FX-06" ในไฟล์นี้ จะเจอบล็อก CSS (และ JS ถ้ามี)
+  ที่ครอบด้วยคอมเมนต์  ===== FX-06 … =====  ถึง  ===== /FX-06 =====
+  คัดลอกทั้งบล็อกไปวางในไฟล์ CSS/JS ของเว็บ แล้วเปลี่ยนตัวแปร --fx-* เป็น token ของเว็บนั้น
+    --fx-bg       พื้นหลังหน้า          --fx-surface    พื้นการ์ด
+    --fx-text     ตัวอักษรหลัก          --fx-muted      ตัวอักษรรอง
+    --fx-border   เส้นขอบ               --fx-primary    สีหลัก
+    --fx-on-primary ตัวอักษรบนสีหลัก    --fx-accent     สีเสริม
+  ส่วน "GALLERY ONLY" เป็นโครงของหน้าแกลเลอรีเอง ไม่ต้องคัดลอก
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+
+<!-- FX-18 (ส่วนที่ต้องอยู่ใน <head>): อ่านธีมที่ผู้ใช้เคยเลือกก่อนวาดหน้า กันจอกระพริบขาว -->
+<script>
+  try {
+    var savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') {
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    }
+  } catch (e) {}
+</script>
+
+<style>
+/* ===== FX-18 dark-mode (CSS) =====
+   ทุกสีในเว็บอ้าง token ชุดนี้ โหมดมืดจึงแค่เปลี่ยนค่า token ไม่ต้องแก้ทีละชิ้น
+   ลำดับ: ค่าเริ่มต้น (สว่าง) → ตามการตั้งค่าเครื่อง → ตามที่ผู้ใช้กดเลือก */
+:root {
+  --fx-bg: #F7F8FA;
+  --fx-surface: #FFFFFF;
+  --fx-text: #111827;
+  --fx-muted: #5B6472;
+  --fx-border: #E2E5EA;
+  --fx-primary: #E11D48;
+  --fx-on-primary: #FFFFFF;
+  --fx-accent: #F59E0B;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fx-bg: #0F1420;
+    --fx-surface: #182033;
+    --fx-text: #E8EDF5;
+    --fx-muted: #9AA7BD;
+    --fx-border: #2A3550;
+    --fx-primary: #FB7185;
+    --fx-on-primary: #1F0A10;
+    --fx-accent: #FBBF24;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --fx-bg: #0F1420;
+  --fx-surface: #182033;
+  --fx-text: #E8EDF5;
+  --fx-muted: #9AA7BD;
+  --fx-border: #2A3550;
+  --fx-primary: #FB7185;
+  --fx-on-primary: #1F0A10;
+  --fx-accent: #FBBF24;
+  color-scheme: dark;
+}
+/* ===== /FX-18 ===== */
+
+
+/* ===== FX-01 gradient-text ===== */
+.fx-gradient-text { color: var(--fx-primary); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .fx-gradient-text {
+    background: linear-gradient(90deg, var(--fx-primary), var(--fx-accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-block: 0.15em;   /* กันสระบน–ล่างของตัวไทยถูกตัด */
+  }
+}
+/* ===== /FX-01 ===== */
+
+
+/* ===== FX-02 glow-background =====
+   ใช้ radial-gradient แทน filter: blur เพราะเบากว่ามากบนมือถือ */
+.fx-glow-bg {
+  background:
+    radial-gradient(60% 90% at 8% 0%, color-mix(in srgb, var(--fx-primary) 28%, transparent), transparent 70%),
+    radial-gradient(55% 80% at 100% 100%, color-mix(in srgb, var(--fx-accent) 30%, transparent), transparent 70%),
+    var(--fx-surface);
+}
+/* ===== /FX-02 ===== */
+
+
+/* ===== FX-03 pattern-background ===== */
+.fx-dots {
+  background-color: var(--fx-surface);
+  background-image: radial-gradient(color-mix(in srgb, var(--fx-text) 20%, transparent) 1.5px, transparent 1.5px);
+  background-size: 20px 20px;
+}
+.fx-gridlines {
+  background-color: var(--fx-surface);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--fx-text) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--fx-text) 9%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+/* ===== /FX-03 ===== */
+
+
+/* ===== FX-04 gradient-border ===== */
+.fx-gradient-border {
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background:
+    linear-gradient(var(--fx-surface), var(--fx-surface)) padding-box,
+    linear-gradient(135deg, var(--fx-primary), var(--fx-accent)) border-box;
+}
+/* ===== /FX-04 ===== */
+
+
+/* ===== FX-05 marker-highlight ===== */
+.fx-marker {
+  background: linear-gradient(transparent 58%, color-mix(in srgb, var(--fx-accent) 55%, transparent) 58%);
+  padding-inline: 0.15em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;   /* ให้แถบสีครบทุกบรรทัดเมื่อข้อความขึ้นบรรทัดใหม่ */
+}
+/* ===== /FX-05 ===== */
+
+
+/* ===== FX-06 layered-shadow + hover-lift =====
+   เงาหลายชั้นจาง ๆ ดูเป็นธรรมชาติกว่าเงาชั้นเดียวเข้ม ๆ */
+.fx-lift {
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, .06),
+    0 4px 8px rgba(16, 24, 40, .06),
+    0 16px 32px rgba(16, 24, 40, .08);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+@media (hover: hover) {
+  .fx-lift:hover {
+    transform: translateY(-6px);
+    box-shadow:
+      0 2px 4px rgba(16, 24, 40, .06),
+      0 12px 20px rgba(16, 24, 40, .08),
+      0 28px 48px rgba(16, 24, 40, .14);
+  }
+}
+/* ===== /FX-06 ===== */
+
+
+/* ===== FX-07 image-zoom ===== */
+.fx-zoom { overflow: hidden; border-radius: 14px; }
+.fx-zoom > img { display: block; width: 100%; transition: transform .5s ease; }
+@media (hover: hover) {
+  .fx-zoom:hover > img { transform: scale(1.07); }
+}
+/* ===== /FX-07 ===== */
+
+
+/* ===== FX-08 glass =====
+   ต้องมีอะไรอยู่ข้างหลังให้เบลอจึงจะเห็นผล และตัวอักษรบนกระจกต้องยังอ่านชัด */
+.fx-glass {
+  background: color-mix(in srgb, var(--fx-surface) 68%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid color-mix(in srgb, var(--fx-text) 12%, transparent);
+}
+/* ===== /FX-08 ===== */
+
+
+/* ===== FX-09 button-shine ===== */
+.fx-shine { position: relative; overflow: hidden; transition: transform .12s ease; }
+.fx-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .5) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+.fx-shine:active { transform: scale(.97); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .fx-shine:hover::after { transform: translateX(120%); transition: transform .7s ease; }
+}
+/* ===== /FX-09 ===== */
+
+
+/* ===== FX-10 animated-underline ===== */
+.fx-underline {
+  padding-bottom: 3px;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  transition: background-size .3s ease;
+}
+.fx-underline:hover,
+.fx-underline:focus-visible { background-size: 100% 2px; }
+/* ===== /FX-10 ===== */
+
+
+/* ===== FX-11 badge + pulse-dot ===== */
+.fx-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.2em 0.8em;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--fx-primary) 78%, var(--fx-text));
+  background: color-mix(in srgb, var(--fx-primary) 12%, var(--fx-surface));
+  border-radius: 999px;
+}
+.fx-pulse-dot { position: relative; flex: none; width: 0.6em; height: 0.6em; background: currentColor; border-radius: 50%; }
+.fx-pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  border-radius: 50%;
+  animation: fx-ping 1.6s ease-out infinite;
+}
+@keyframes fx-ping { to { transform: scale(2.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fx-pulse-dot::after { animation: none; } }
+/* ===== /FX-11 ===== */
+
+
+/* ===== FX-12 floating-button-pulse ===== */
+.fx-fab {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.1rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--fx-on-primary);
+  background: var(--fx-primary);
+  border-radius: 999px;
+}
+.fx-fab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fx-primary);
+  border-radius: inherit;
+  animation: fx-ring 2.2s ease-out infinite;
+}
+@keyframes fx-ring {
+  0% { transform: scale(1); opacity: .55; }
+  70%, 100% { transform: scale(1.25, 1.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .fx-fab::before { animation: none; } }
+/* ===== /FX-12 ===== */
+
+
+/* ===== FX-13 scroll-reveal (CSS) =====
+   ซ่อนเนื้อหาเฉพาะเมื่อสคริปต์ทำงานแล้ว (คลาส fx-reveal-ready) ถ้าสคริปต์พัง เนื้อหายังแสดงครบ
+   --i คือลำดับของชิ้น ใช้หน่วงให้ปรากฏไล่กัน */
+@media (prefers-reduced-motion: no-preference) {
+  .fx-reveal-ready [data-fx-reveal] {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity .6s ease, transform .6s ease;
+    transition-delay: calc(var(--i, 0) * 90ms);
+  }
+  .fx-reveal-ready [data-fx-reveal].is-visible { opacity: 1; transform: none; }
+}
+/* ===== /FX-13 ===== */
+
+
+/* ===== FX-14 count-up (CSS) ===== */
+[data-fx-count] { font-variant-numeric: tabular-nums; }   /* ตัวเลขกว้างเท่ากัน ไม่สั่นตอนนับ */
+/* ===== /FX-14 ===== */
+
+
+/* ===== FX-15 marquee =====
+   โครง HTML: .fx-marquee > .fx-marquee__track > .fx-marquee__group สองก้อนที่เนื้อหาเหมือนกัน
+   (ก้อนที่สองใส่ aria-hidden="true") แทร็กเลื่อนไปครึ่งหนึ่งพอดีจึงวนต่อเนื่อง */
+.fx-marquee { overflow: hidden; }
+.fx-marquee__track { display: flex; width: max-content; animation: fx-marquee 18s linear infinite; }
+.fx-marquee__group { display: flex; flex: none; gap: 2.5rem; padding-right: 2.5rem; white-space: nowrap; }
+.fx-marquee:hover .fx-marquee__track { animation-play-state: paused; }
+@keyframes fx-marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .fx-marquee { overflow-x: auto; }
+  .fx-marquee__track { animation: none; }
+}
+/* ===== /FX-15 ===== */
+
+
+/* ===== FX-16 skeleton-shimmer ===== */
+.fx-skeleton {
+  border-radius: 8px;
+  background:
+    linear-gradient(90deg,
+      var(--fx-border) 25%,
+      color-mix(in srgb, var(--fx-border) 45%, var(--fx-surface)) 50%,
+      var(--fx-border) 75%) 0 0 / 200% 100%;
+  animation: fx-shimmer 1.4s linear infinite;
+}
+@keyframes fx-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .fx-skeleton { animation: none; } }
+/* ===== /FX-16 ===== */
+
+
+/* ===== FX-17 section-divider =====
+   แบบเฉียง: ตัดขอบล่างของส่วนด้วย clip-path
+   แบบคลื่น: วาง <svg class="fx-wave"> ไว้ท้ายส่วน แล้วตั้ง color ให้เท่ากับสีพื้นของส่วนถัดไป */
+.fx-slant {
+  padding-bottom: 4.5rem;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.5rem), 0 100%);
+}
+.fx-wave { display: block; width: 100%; height: 40px; }
+/* ===== /FX-17 ===== */
+
+
+/* ===== FX-19 focus + selection + form-accent =====
+   รายละเอียดเล็กที่ทำให้ทั้งเว็บรู้สึกเป็นแบรนด์เดียวกัน */
+:focus-visible { outline: 3px solid var(--fx-primary); outline-offset: 3px; border-radius: 4px; }
+::selection { background: color-mix(in srgb, var(--fx-primary) 28%, transparent); }
+html { accent-color: var(--fx-primary); scrollbar-color: color-mix(in srgb, var(--fx-text) 35%, transparent) transparent; }
+/* ===== /FX-19 ===== */
+
+
+/* ==========================================================================
+   GALLERY ONLY — โครงของหน้าแกลเลอรีนี้ ไม่ต้องคัดลอกไปใช้
+   ========================================================================== */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: clamp(16px, 3vw, 40px);
+  font-family: "IBM Plex Sans Thai", system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.7;
+  color: var(--fx-text);
+  background: var(--fx-bg);
+  transition: background-color .3s, color .3s;
+}
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { line-height: 1.35; text-wrap: balance; }
+.g-wrap { max-width: 1200px; margin: 0 auto; }
+.g-head { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; justify-content: space-between; margin-bottom: 8px; }
+.g-head h1 { font-size: clamp(1.6rem, 3.2vw, 2.4rem); }
+.g-head p { max-width: 62ch; margin-top: 6px; color: var(--fx-muted); }
+.g-group { margin: 40px 0 16px; font-size: 1.15rem; }
+.g-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.fx { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--fx-surface); border: 1px solid var(--fx-border); border-radius: 16px; }
+.fx__head { display: flex; gap: 10px; align-items: center; }
+.fx__head h3 { font-size: 1rem; }
+.fx__id {
+  flex: none; padding: 2px 8px;
+  font-family: ui-monospace, Consolas, monospace; font-size: .8125rem; font-weight: 700;
+  color: var(--fx-on-primary); background: var(--fx-primary); border-radius: 6px;
+}
+.fx__stage {
+  position: relative; flex: 1; min-height: 150px; padding: 20px;
+  display: grid; place-items: center; gap: 12px; text-align: center; overflow: hidden;
+  background: var(--fx-bg); border: 1px dashed var(--fx-border); border-radius: 12px;
+}
+.fx__note { font-size: .875rem; color: var(--fx-muted); }
+.fx__note b { color: var(--fx-text); font-weight: 600; }
+.g-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 18px; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+  color: var(--fx-on-primary); background: var(--fx-primary); border: 0; border-radius: 10px;
+}
+.g-btn--ghost { color: var(--fx-text); background: transparent; border: 1px solid var(--fx-muted); }
+/* :where() ทำให้กฎนี้ไม่มีน้ำหนัก คลาส fx-* ที่ใส่คู่กันจึงกำหนดพื้นหลังและขอบเองได้ */
+:where(.g-card) { width: 100%; max-width: 230px; padding: 16px; text-align: left; background: var(--fx-surface); border-radius: 14px; }
+.g-card b { display: block; }
+.g-card span { font-size: .875rem; color: var(--fx-muted); }
+.g-big { font-size: clamp(1.75rem, 5vw, 2.5rem); font-weight: 700; line-height: 1.3; }
+.g-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; }
+.g-fill { align-self: stretch; justify-self: stretch; margin: -20px; padding: 20px; display: grid; place-items: center; gap: 12px; }
+</style>
+</head>
+<body>
+<div class="g-wrap">
+
+  <header class="g-head">
+    <div>
+      <h1>แกลเลอรีลูกเล่นแต่งเว็บ</h1>
+      <p>ดูตัวอย่างแล้วบอกรหัสที่ชอบ เช่น "เอา FX-06 กับ FX-13" ใช้ทีละน้อย หน้าหนึ่งมีจุดเด่นแค่หนึ่งถึงสองอย่างจะดูแพงกว่าใส่ทุกอย่าง</p>
+    </div>
+    <button class="g-btn g-btn--ghost" type="button" data-theme-toggle aria-pressed="false">สลับโหมดมืด / สว่าง</button>
+  </header>
+
+  <!-- ================= สีและพื้นหลัง ================= -->
+  <h2 class="g-group">สีและพื้นหลัง</h2>
+  <div class="g-grid">
+
+    <article class="fx" id="fx-01">
+      <div class="fx__head"><span class="fx__id">FX-01</span><h3>ตัวอักษรไล่เฉด</h3></div>
+      <div class="fx__stage"><p class="g-big fx-gradient-text">ลดสูงสุด 50%</p></div>
+      <p class="fx__note"><b>เหมาะกับ</b> คำสั้นในหัวข้อใหญ่ · <b>ระวัง</b> ใช้จุดเดียวต่อหน้า ไม่ใช้กับย่อหน้า</p>
+    </article>
+
+    <article class="fx" id="fx-02">
+      <div class="fx__head"><span class="fx__id">FX-02</span><h3>พื้นหลังแสงฟุ้ง</h3></div>
+      <div class="fx__stage"><div class="g-fill fx-glow-bg"><p class="g-big">หัวข้อบนแสงนุ่ม</p></div></div>
+      <p class="fx__note"><b>เหมาะกับ</b> hero หรือแถบชวนติดต่อ · <b>ระวัง</b> เช็กว่าตัวอักษรยังอ่านชัดทุกจุด</p>
+    </article>
+
+    <article class="fx" id="fx-03">
+      <div class="fx__head"><span class="fx__id">FX-03</span><h3>พื้นลายจุด / ตาราง</h3></div>
+      <div class="fx__stage" style="padding:0; grid-template-columns:1fr 1fr; gap:0">
+        <div class="fx-dots" style="place-self:stretch; display:grid; place-items:center; font-weight:600">ลายจุด</div>
+        <div class="fx-gridlines" style="place-self:stretch; display:grid; place-items:center; font-weight:600">ลายตาราง</div>
+      </div>
+      <p class="fx__note"><b>เหมาะกับ</b> ส่วนที่พื้นโล่งเกินไป · <b>ระวัง</b> ลายต้องจางกว่าเนื้อหาเสมอ</p>
+    </article>
+
+    <article class="fx" id="fx-04">
+      <div class="fx__head"><span class="fx__id">FX-04</span><h3>ขอบไล่เฉด</h3></div>
+      <div class="fx__stage"><div class="g-card fx-gradient-border"><b>แพ็กเกจแนะนำ</b><span>เน้นการ์ดใบเดียวให้เด่นกว่าใบอื่น</span></div></div>
+      <p class="fx__note"><b>เหมาะกับ</b> การ์ดราคาที่อยากให้เลือก · <b>ระวัง</b> ใส่ทุกใบแล้วจะไม่มีใบไหนเด่น</p>
+    </article>
+
+    <article class="fx" id="fx-05">
+      <div class="fx__head"><span class="fx__id">FX-05</span><h3>ปากกาเน้นข้อความ</h3></div>
+      <div class="fx__stage"><p style="font-size:1.25rem; font-weight:600">สั่งขั้นต่ำ <span class="fx-marker">เพียง 10 ตัว</span> ก็ผลิตให้</p></div>
+      <p class="fx__note"><b>เหมาะกับ</b> ตัวเลขหรือข้อเสนอสำคัญในประโยค · <b>ระวัง</b> เน้นไม่เกินหนึ่งวลีต่อย่อหน้า</p>
+    </article>
+
+  </div>
+
+  <!-- ================= ความลึกและการ์ด ================= -->
+  <h2 class="g-group">ความลึกและการ์ด</h2>
+  <div class="g-grid">
+
+    <article class="fx" id="fx-06">
+      <div class="fx__head"><span class="fx__id">FX-06</span><h3>เงาซ้อนชั้น + การ์ดยกตัว</h3></div>
+      <div class="fx__stage"><div class="g-card fx-lift"><b>เอาเมาส์มาชี้</b><span>การ์ดยกขึ้นและเงาลึกขึ้น</span></div></div>
+      <p class="fx__note"><b>เหมาะกับ</b> การ์ดสินค้า/บริการที่กดได้ · <b>ระวัง</b> บนมือถือไม่มี hover จึงต้องดูดีตั้งแต่ยังไม่ชี้</p>
+    </article>
+
+    <article class="fx" id="fx-07">
+      <div class="fx__head"><span class="fx__id">FX-07</span><h3>รูปซูมในกรอบ</h3></div>
+      <div class="fx__stage">
+        <div class="fx-zoom" style="width:100%; max-width:240px">
+          <img alt="ภาพตัวอย่างลายสี" width="240" height="150" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 150'%3E%3Crect width='240' height='150' fill='%23F59E0B'/%3E%3Ccircle cx='70' cy='60' r='55' fill='%23E11D48'/%3E%3Ccircle cx='180' cy='110' r='60' fill='%23FBBF24'/%3E%3Ccircle cx='150' cy='40' r='22' fill='%23FFF7ED'/%3E%3C/svg%3E">
+        </div>
+      </div>
+      <p class="fx__note"><b>เหมาะกับ</b> รูปสินค้า ผลงาน บทความ · <b>ระวัง</b> ซูมไม่เกิน 1.1 เท่า มากกว่านี้ภาพจะแตก</p>
+    </article>
+
+    <article class="fx" id="fx-08">
+      <div class="fx__head"><span class="fx__id">FX-08</span><h3>กระจกฝ้า</h3></div>
+      <div class="fx__stage">
+        <div class="g-fill fx-glow-bg" style="background-color: var(--fx-accent)">
+          <div class="g-card fx-glass"><b>แถบเมนู / การ์ดลอย</b><span>พื้นหลังถูกเบลออยู่ข้างใต้</span></div>
+        </div>
+      </div>
+      <p class="fx__note"><b>เหมาะกับ</b> แถบเมนูที่ติดบนจอ การ์ดบนรูป · <b>ระวัง</b> ใช้ไม่กี่ชิ้น เบลอหลายชั้นทำให้มือถือหน่วง</p>
+    </article>
+
+  </div>
+
+  <!-- ================= ปุ่มและลิงก์ ================= -->
+  <h2 class="g-group">ปุ่มและลิงก์</h2>
+  <div class="g-grid">
+
+    <article class="fx" id="fx-09">
+      <div class="fx__head"><span class="fx__id">FX-09</span><h3>ปุ่มแสงวิ่ง</h3></div>
+      <div class="fx__stage"><button class="g-btn fx-shine" type="button">สั่งซื้อเลย</button></div>
+      <p class="fx__note"><b>เหมาะกับ</b> ปุ่มหลักปุ่มเดียวของหน้า · <b>ระวัง</b> ไม่ใส่กับปุ่มรองหรือทุกปุ่ม</p>
+    </article>
+
+    <article class="fx" id="fx-10">
+      <div class="fx__head"><span class="fx__id">FX-10</span><h3>เส้นใต้วิ่ง</h3></div>
+      <div class="fx__stage"><a class="fx-underline" href="#fx-10" style="font-size:1.15rem; font-weight:600; color:var(--fx-text)">ดูผลงานทั้งหมด</a></div>
+      <p class="fx__note"><b>เหมาะกับ</b> ลิงก์ในเมนูและลิงก์ท้ายการ์ด · <b>ระวัง</b> ลิงก์ในเนื้อหายังควรมีเส้นใต้ถาวร</p>
+    </article>
+
+    <article class="fx" id="fx-11">
+      <div class="fx__head"><span class="fx__id">FX-11</span><h3>ป้ายสถานะ + จุดกระพริบ</h3></div>
+      <div class="fx__stage"><span class="fx-badge"><span class="fx-pulse-dot" aria-hidden="true"></span>เปิดรับออเดอร์อยู่</span></div>
+      <p class="fx__note"><b>เหมาะกับ</b> สถานะสด ๆ เช่น เปิดอยู่ กำลังประมูล มาใหม่ · <b>ระวัง</b> ต้องเป็นสถานะจริง</p>
+    </article>
+
+    <article class="fx" id="fx-12">
+      <div class="fx__head"><span class="fx__id">FX-12</span><h3>ปุ่มติดต่อลอยเรียกสายตา</h3></div>
+      <div class="fx__stage"><a class="fx-fab" href="#fx-12">แชต LINE</a></div>
+      <p class="fx__note"><b>เหมาะกับ</b> ปุ่มแชต/โทรมุมจอบนมือถือ · <b>ระวัง</b> มีได้ปุ่มเดียว และต้องไม่บังเนื้อหา</p>
+    </article>
+
+  </div>
+
+  <!-- ================= การเลื่อนและการเคลื่อนไหว ================= -->
+  <h2 class="g-group">การเลื่อนและการเคลื่อนไหว</h2>
+  <div class="g-grid">
+
+    <article class="fx" id="fx-13">
+      <div class="fx__head"><span class="fx__id">FX-13</span><h3>ค่อย ๆ ปรากฏตอนเลื่อนถึง</h3></div>
+      <div class="fx__stage" data-fx-reveal-group>
+        <div class="g-row">
+          <div class="g-card" style="width:86px; text-align:center" data-fx-reveal><b>หนึ่ง</b></div>
+          <div class="g-card" style="width:86px; text-align:center" data-fx-reveal><b>สอง</b></div>
+          <div class="g-card" style="width:86px; text-align:center" data-fx-reveal><b>สาม</b></div>
+        </div>
+        <button class="g-btn g-btn--ghost" type="button" data-replay="reveal">เล่นซ้ำ</button>
+      </div>
+      <p class="fx__note"><b>เหมาะกับ</b> การ์ดและหัวข้อของแต่ละส่วน · <b>ระวัง</b> เล่นครั้งเดียว ระยะสั้น ไม่ใส่กับจอแรก</p>
+    </article>
+
+    <article class="fx" id="fx-14">
+      <div class="fx__head"><span class="fx__id">FX-14</span><h3>ตัวเลขวิ่งนับ</h3></div>
+      <div class="fx__stage">
+        <p class="g-big"><span data-fx-count="12500" data-fx-suffix="+">12,500+</span></p>
+        <button class="g-btn g-btn--ghost" type="button" data-replay="count">เล่นซ้ำ</button>
+      </div>
+      <p class="fx__note"><b>เหมาะกับ</b> ตัวเลขผลงานจริง · <b>ระวัง</b> ใช้กับตัวเลขที่ยืนยันได้เท่านั้น</p>
+    </article>
+
+    <article class="fx" id="fx-15">
+      <div class="fx__head"><span class="fx__id">FX-15</span><h3>แถบข้อความวิ่ง</h3></div>
+      <div class="fx__stage" style="padding-inline:0">
+        <div class="fx-marquee" style="width:100%; font-weight:600">
+          <div class="fx-marquee__track">
+            <div class="fx-marquee__group"><span>ส่งฟรีทั่วไทย</span><span>★</span><span>สั่งขั้นต่ำน้อย</span><span>★</span><span>งานด่วนรับได้</span><span>★</span></div>
+            <div class="fx-marquee__group" aria-hidden="true"><span>ส่งฟรีทั่วไทย</span><span>★</span><span>สั่งขั้นต่ำน้อย</span><span>★</span><span>งานด่วนรับได้</span><span>★</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="fx__note"><b>เหมาะกับ</b> โปรโมชั่นสั้น ๆ โลโก้ลูกค้า · <b>ระวัง</b> ข้อมูลสำคัญต้องมีแบบอยู่นิ่งด้วย</p>
+    </article>
+
+    <article class="fx" id="fx-16">
+      <div class="fx__head"><span class="fx__id">FX-16</span><h3>โครงร่างระหว่างโหลด</h3></div>
+      <div class="fx__stage">
+        <div style="width:100%; max-width:230px; display:grid; gap:10px">
+          <div class="fx-skeleton" style="height:84px"></div>
+          <div class="fx-skeleton" style="height:14px; width:80%"></div>
+          <div class="fx-skeleton" style="height:14px; width:55%"></div>
+        </div>
+      </div>
+      <p class="fx__note"><b>เหมาะกับ</b> รายการที่ต้องรอข้อมูลจากเซิร์ฟเวอร์ · <b>ระวัง</b> ขนาดต้องเท่าของจริงที่จะมาแทน</p>
+    </article>
+
+  </div>
+
+  <!-- ================= โครงและธีม ================= -->
+  <h2 class="g-group">โครงและธีม</h2>
+  <div class="g-grid">
+
+    <article class="fx" id="fx-17">
+      <div class="fx__head"><span class="fx__id">FX-17</span><h3>เส้นคั่นส่วนแบบเฉียง / คลื่น</h3></div>
+      <div class="fx__stage" style="padding:0; display:block; place-items:normal">
+        <div class="fx-slant" style="padding:16px 16px 56px; background:var(--fx-primary); color:var(--fx-on-primary); font-weight:600">ขอบล่างเฉียง</div>
+        <div style="background:var(--fx-accent); color:#111827; font-weight:600">
+          <p style="padding:12px 16px 4px">ขอบล่างคลื่น</p>
+          <svg class="fx-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" style="color:var(--fx-bg)"><path fill="currentColor" d="M0 40c240 40 480 40 720 0s480-40 720 0v40H0z"/></svg>
+        </div>
+      </div>
+      <p class="fx__note"><b>เหมาะกับ</b> รอยต่อระหว่างส่วนสีต่างกัน · <b>ระวัง</b> ทั้งเว็บใช้แบบเดียว ไม่ผสมหลายทรง</p>
+    </article>
+
+    <article class="fx" id="fx-18">
+      <div class="fx__head"><span class="fx__id">FX-18</span><h3>โหมดมืด</h3></div>
+      <div class="fx__stage">
+        <p>ทั้งหน้านี้เปลี่ยนสีด้วยการสลับค่า token ชุดเดียว</p>
+        <button class="g-btn" type="button" data-theme-toggle aria-pressed="false">สลับโหมดมืด / สว่าง</button>
+      </div>
+      <p class="fx__note"><b>เหมาะกับ</b> เว็บที่ทุกสีอ้าง token แล้ว · <b>ระวัง</b> ต้องเช็กคอนทราสต์และรูป/โลโก้ในโหมดมืดซ้ำทั้งหมด</p>
+    </article>
+
+    <article class="fx" id="fx-19">
+      <div class="fx__head"><span class="fx__id">FX-19</span><h3>วง focus · สีไฮไลต์ · สีช่องติ๊ก</h3></div>
+      <div class="fx__stage">
+        <p>ลองลากคลุมข้อความนี้ หรือกด Tab</p>
+        <div class="g-row">
+          <label><input type="checkbox" checked> ติ๊ก</label>
+          <label><input type="radio" checked> เลือก</label>
+          <input type="range" aria-label="แถบเลื่อนตัวอย่าง" style="width:100px">
+        </div>
+      </div>
+      <p class="fx__note"><b>เหมาะกับ</b> ทุกเว็บ เป็นรายละเอียดที่ทำครั้งเดียวได้ทั้งเว็บ · <b>ระวัง</b> ห้ามลบวง focus ทิ้ง</p>
+    </article>
+
+  </div>
+</div>
+
+<script>
+/* ===== FX-13 scroll-reveal (JS) =====
+   ใส่ data-fx-reveal ที่ชิ้นที่อยากให้ค่อย ๆ ปรากฏ ชิ้นที่อยู่ในพ่อเดียวกันจะปรากฏไล่กัน */
+(function () {
+  var items = Array.prototype.slice.call(document.querySelectorAll('[data-fx-reveal]'));
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!items.length || !('IntersectionObserver' in window) || reduce) return;
+
+  items.forEach(function (el) {
+    var siblings = Array.prototype.filter.call(el.parentNode.children, function (child) {
+      return child.hasAttribute('data-fx-reveal');
+    });
+    el.style.setProperty('--i', siblings.indexOf(el));
+    // ชิ้นที่อยู่ในจออยู่แล้วให้แสดงเลย จะได้ไม่กระพริบตอนโหลด
+    if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('is-visible');
+  });
+  document.documentElement.classList.add('fx-reveal-ready');
+
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -10% 0px' });
+
+  items.forEach(function (el) {
+    if (!el.classList.contains('is-visible')) observer.observe(el);
+  });
+})();
+/* ===== /FX-13 ===== */
+
+
+/* ===== FX-14 count-up (JS) =====
+   <span data-fx-count="12500" data-fx-suffix="+">12,500+</span>
+   ตัวเลขจริงอยู่ใน HTML อยู่แล้ว ถ้าสคริปต์ไม่ทำงานก็ยังเห็นค่าที่ถูกต้อง */
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function run(el) {
+    var target = Number(el.getAttribute('data-fx-count'));
+    var suffix = el.getAttribute('data-fx-suffix') || '';
+    if (!isFinite(target)) return;
+    if (reduce) { el.textContent = target.toLocaleString('th-TH') + suffix; return; }
+
+    var duration = 1200;
+    var start = null;
+    function frame(now) {
+      if (start === null) start = now;
+      var progress = Math.min((now - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(target * eased).toLocaleString('th-TH') + suffix;
+      if (progress < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  window.fxCountUp = run;   // เผื่อเรียกซ้ำเอง
+
+  var counters = document.querySelectorAll('[data-fx-count]');
+  if (!counters.length || !('IntersectionObserver' in window)) return;
+
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        run(entry.target);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.6 });
+
+  counters.forEach(function (el) { observer.observe(el); });
+})();
+/* ===== /FX-14 ===== */
+
+
+/* ===== FX-18 dark-mode (JS) =====
+   ปุ่มใด ๆ ที่มี data-theme-toggle ใช้สลับธีมได้ และจำค่าที่เลือกไว้
+   (ส่วนอ่านค่าที่จำไว้อยู่ใน <head> เพื่อไม่ให้จอกระพริบ) */
+(function () {
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll('[data-theme-toggle]');
+
+  function isDark() {
+    var set = root.getAttribute('data-theme');
+    if (set) return set === 'dark';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+
+  function sync() {
+    Array.prototype.forEach.call(buttons, function (btn) {
+      btn.setAttribute('aria-pressed', String(isDark()));
+    });
+  }
+
+  Array.prototype.forEach.call(buttons, function (btn) {
+    btn.addEventListener('click', function () {
+      var next = isDark() ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      sync();
+    });
+  });
+
+  sync();
+})();
+/* ===== /FX-18 ===== */
+
+
+/* ---------- GALLERY ONLY: ปุ่ม "เล่นซ้ำ" ---------- */
+(function () {
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-replay]');
+    if (!button) return;
+    var stage = button.closest('.fx__stage');
+
+    if (button.getAttribute('data-replay') === 'reveal') {
+      var items = stage.querySelectorAll('[data-fx-reveal]');
+      Array.prototype.forEach.call(items, function (el) { el.classList.remove('is-visible'); });
+      setTimeout(function () {
+        Array.prototype.forEach.call(items, function (el) { el.classList.add('is-visible'); });
+      }, 450);
+    }
+
+    if (button.getAttribute('data-replay') === 'count' && window.fxCountUp) {
+      Array.prototype.forEach.call(stage.querySelectorAll('[data-fx-count]'), window.fxCountUp);
+    }
+  });
+})();
+</script>
+</body>
+</html>

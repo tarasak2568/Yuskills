@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- แก้: ชื่อหน้า (ขึ้นบนแท็บและผลค้นหา) ไม่เกิน ~60 ตัวอักษร -->
+  <title>ชื่อธุรกิจ — ทำอะไร ให้ใคร</title>
+  <!-- แก้: คำอธิบายใต้ชื่อเว็บในผลค้นหา 1–2 ประโยค -->
+  <meta name="description" content="คำอธิบายเว็บสั้น ๆ ว่าธุรกิจนี้ทำอะไร ให้ใคร อยู่ที่ไหน">
+
+  <!-- แก้: ภาพและข้อความตอนแชร์ลิงก์ใน LINE / Facebook (og:image ต้องเป็น URL เต็มเมื่อขึ้นโฮสต์จริง ขนาด 1200×630) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ชื่อธุรกิจ — ทำอะไร ให้ใคร">
+  <meta property="og:description" content="คำอธิบายสั้นที่ขึ้นตอนแชร์ลิงก์">
+  <meta property="og:image" content="assets/images/og-cover.jpg">
+  <meta name="theme-color" content="#2563EB">
+  <link rel="icon" href="assets/images/favicon.png">
+
+  <!-- ฟอนต์: โหลดเฉพาะน้ำหนักที่ใช้จริง -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+  <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+
+  <!-- ===== แถบเมนูบน ===== -->
+  <header class="site-header" data-header>
+    <div class="container site-header__inner">
+      <a class="brand" href="./">ชื่อแบรนด์</a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
+        <span class="nav-toggle__bars" aria-hidden="true"></span>
+        <span class="sr-only">เปิดเมนู</span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="เมนูหลัก" data-nav>
+        <ul>
+          <li><a href="#services">บริการ</a></li>
+          <li><a href="#why">ทำไมต้องเรา</a></li>
+          <li><a href="#steps">ขั้นตอน</a></li>
+          <li><a href="#faq">คำถามที่พบบ่อย</a></li>
+          <li><a class="btn btn--primary btn--sm" href="#contact">ติดต่อเรา</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ===== Hero: บอกว่าทำอะไร ให้ใคร + ปุ่มหลัก ===== -->
+    <section class="hero">
+      <div class="container hero__grid">
+        <div>
+          <p class="eyebrow">ประเภทธุรกิจ · พื้นที่ให้บริการ</p>
+          <h1>หัวข้อหลัก บอกว่าทำอะไร ให้ใคร</h1>
+          <p class="lead">ประโยครองขยายความ บอกประโยชน์ที่ลูกค้าได้รับ ไม่เกินสองบรรทัด</p>
+          <div class="actions">
+            <a class="btn btn--primary" href="#contact">ปุ่มหลัก</a>
+            <a class="btn btn--ghost" href="#services">ดูบริการ</a>
+          </div>
+          <!-- แก้: ใส่ตัวเลขจริงเท่านั้น ถ้ายังไม่มีให้ลบทั้งก้อนนี้ -->
+          <ul class="stats">
+            <li><strong>00+</strong><span>ตัวเลขที่ 1</span></li>
+            <li><strong>00</strong><span>ตัวเลขที่ 2</span></li>
+            <li><strong>00</strong><span>ตัวเลขที่ 3</span></li>
+          </ul>
+        </div>
+
+        <!-- แก้: เปลี่ยนเป็นรูปจริง
+             <div class="media"><img src="assets/images/hero.webp" width="1200" height="900" alt="อธิบายสิ่งที่อยู่ในรูป"></div> -->
+        <div class="media-placeholder">รูปหลัก สัดส่วน 4:3</div>
+      </div>
+    </section>
+
+    <!-- ===== บริการ / สินค้า ===== -->
+    <section class="section section--tint" id="services">
+      <div class="container">
+        <div class="section__head" data-reveal>
+          <h2>บริการของเรา</h2>
+          <p>ประโยคสั้น ๆ สรุปว่ามีอะไรให้เลือกบ้าง</p>
+        </div>
+
+        <div class="grid grid--3">
+          <article class="card" data-reveal>
+            <div class="card__icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+            </div>
+            <h3>บริการที่ 1</h3>
+            <p>อธิบายสั้น ๆ ว่าลูกค้าได้อะไร เหมาะกับใคร</p>
+            <a class="card__link" href="#contact">สอบถามบริการที่ 1</a>
+          </article>
+
+          <article class="card" data-reveal>
+            <div class="card__icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <h3>บริการที่ 2</h3>
+            <p>อธิบายสั้น ๆ ว่าลูกค้าได้อะไร เหมาะกับใคร</p>
+            <a class="card__link" href="#contact">สอบถามบริการที่ 2</a>
+          </article>
+
+          <article class="card" data-reveal>
+            <div class="card__icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg>
+            </div>
+            <h3>บริการที่ 3</h3>
+            <p>อธิบายสั้น ๆ ว่าลูกค้าได้อะไร เหมาะกับใคร</p>
+            <a class="card__link" href="#contact">สอบถามบริการที่ 3</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ทำไมต้องเรา ===== -->
+    <section class="section" id="why">
+      <div class="container split">
+        <div class="media-placeholder" data-reveal>รูปประกอบ สัดส่วน 4:3</div>
+
+        <div data-reveal>
+          <h2>ทำไมลูกค้าถึงเลือกเรา</h2>
+          <ul class="checklist">
+            <li><div><strong>เหตุผลข้อ 1</strong><span>ขยายความหนึ่งบรรทัด</span></div></li>
+            <li><div><strong>เหตุผลข้อ 2</strong><span>ขยายความหนึ่งบรรทัด</span></div></li>
+            <li><div><strong>เหตุผลข้อ 3</strong><span>ขยายความหนึ่งบรรทัด</span></div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ขั้นตอน ===== -->
+    <section class="section section--tint" id="steps">
+      <div class="container">
+        <div class="section__head" data-reveal>
+          <h2>เริ่มต้นง่าย ๆ ใน 3 ขั้นตอน</h2>
+        </div>
+        <ol class="steps">
+          <li data-reveal><h3>ขั้นที่หนึ่ง</h3><p>ลูกค้าต้องทำอะไร</p></li>
+          <li data-reveal><h3>ขั้นที่สอง</h3><p>เราทำอะไรให้</p></li>
+          <li data-reveal><h3>ขั้นที่สาม</h3><p>ลูกค้าได้รับอะไร เมื่อไร</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== คำถามที่พบบ่อย ===== -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section__head" data-reveal>
+          <h2>คำถามที่พบบ่อย</h2>
+        </div>
+        <div class="faq" data-reveal>
+          <details>
+            <summary>คำถามข้อที่ 1</summary>
+            <p>คำตอบสั้น ตรงประเด็น</p>
+          </details>
+          <details>
+            <summary>คำถามข้อที่ 2</summary>
+            <p>คำตอบสั้น ตรงประเด็น</p>
+          </details>
+          <details>
+            <summary>คำถามข้อที่ 3</summary>
+            <p>คำตอบสั้น ตรงประเด็น</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== แถบชวนติดต่อ ===== -->
+    <section class="section" style="padding-top: 0">
+      <div class="container">
+        <div class="cta-band" data-reveal>
+          <h2>ประโยคชวนลงมือ</h2>
+          <p>เหตุผลสั้น ๆ ว่าทำไมควรติดต่อตอนนี้</p>
+          <a class="btn" href="#contact">ปุ่มหลัก</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ติดต่อ ===== -->
+    <section class="section section--tint" id="contact">
+      <div class="container split" style="align-items: start">
+        <div data-reveal>
+          <h2>ติดต่อเรา</h2>
+          <p class="lead">บอกว่าตอบกลับเร็วแค่ไหน ในช่วงเวลาใด</p>
+
+          <!-- แก้: ใส่ข้อมูลจริง ช่องไหนไม่มีให้ลบออก -->
+          <dl class="contact-list">
+            <div><dt>โทร</dt><dd><a href="tel:+66000000000">000-000-0000</a></dd></div>
+            <div><dt>LINE</dt><dd><a href="https://line.me/R/ti/p/@your-line-id">@your-line-id</a></dd></div>
+            <div><dt>ที่อยู่</dt><dd>ที่อยู่ร้านหรือสำนักงาน</dd></div>
+            <div><dt>เวลาทำการ</dt><dd>วัน–เวลาเปิดทำการ</dd></div>
+          </dl>
+        </div>
+
+        <!-- ฟอร์มนี้ยังไม่ส่งข้อมูลไปไหน (data-demo)
+             ก่อนใช้งานจริง: ตั้ง action ไปยังสคริปต์ฝั่งเซิร์ฟเวอร์หรือบริการรับฟอร์ม แล้วลบ data-demo -->
+        <form class="form" action="" method="post" data-demo data-reveal>
+          <div class="field">
+            <label for="name">ชื่อ</label>
+            <input id="name" name="name" type="text" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="phone">เบอร์โทรหรือ LINE ID</label>
+            <input id="phone" name="phone" type="text" inputmode="tel" autocomplete="tel" required>
+          </div>
+          <div class="field">
+            <label for="message">รายละเอียดที่อยากสอบถาม</label>
+            <textarea id="message" name="message" required></textarea>
+          </div>
+          <button class="btn btn--primary btn--block" type="submit">ส่งข้อความ</button>
+          <p class="form__status" role="status" data-form-status></p>
+          <p class="form__note">เราใช้ข้อมูลนี้เพื่อติดต่อกลับเท่านั้น</p>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== ท้ายเว็บ ===== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div>
+          <p class="site-footer__title">ชื่อแบรนด์</p>
+          <p>ประโยคเดียวที่บอกว่าธุรกิจนี้ทำอะไร</p>
+        </div>
+        <div>
+          <p class="site-footer__title">เมนู</p>
+          <ul class="site-footer__links">
+            <li><a href="#services">บริการ</a></li>
+            <li><a href="#why">ทำไมต้องเรา</a></li>
+            <li><a href="#faq">คำถามที่พบบ่อย</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="site-footer__title">ติดต่อ</p>
+          <ul class="site-footer__links">
+            <li><a href="tel:+66000000000">000-000-0000</a></li>
+            <li><a href="https://line.me/R/ti/p/@your-line-id">LINE: @your-line-id</a></li>
+          </ul>
+        </div>
+      </div>
+      <small>© <span data-year>2026</span> ชื่อธุรกิจ สงวนลิขสิทธิ์</small>
+    </div>
+  </footer>
+
+  <!-- ปุ่มติดต่อลอย: ช่องทางที่ลูกค้าใช้มากที่สุด (LINE / โทร) -->
+  <a class="fab" href="https://line.me/R/ti/p/@your-line-id">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.2 7.6L3 21l1.9-5.8A8.5 8.5 0 1 1 21 11.5z"/></svg>
+    แชต LINE
+  </a>
+
+  <script src="js/main.js" defer></script>
+</body>
+</html>
