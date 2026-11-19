@@ -13,6 +13,7 @@
 | [adobe-graphic-design](adobe-graphic-design/SKILL.md) | ออกแบบโลโก้ โปสเตอร์ และแบนเนอร์ เปิดผลใน Illustrator หรือ Photoshop งาน AI ใช้พาธ ข้อความ และเลเยอร์ที่แก้ได้ งาน PSD แยกเลเยอร์และวางภาพเป็น Smart Object | Windows PowerShell, COM และ Adobe ExtendScript (JSX) | บน Windows ให้ติดตั้งและเปิดใช้งาน **Illustrator Desktop** สำหรับ AI หรือ **Photoshop Desktop** สำหรับ PSD ใช้ Python 3 เพิ่มเมื่อค้นหรือดาวน์โหลดภาพฟรี |
 | [blender-model](blender-model/SKILL.md) | เปิด Blender สร้างโมเดลตามบรีฟ หรือค้นโมเดลฟรีแล้วปรับขนาด วัสดุ และชิ้นส่วน นำเข้า GLB/glTF และบันทึกเป็น `.blend` | Python, Blender Python API (`bpy`), glTF และ Poly Haven API | **Blender Desktop** และ **Python 3** สำหรับตัวเปิดโปรแกรมและตัวค้นโมเดล ส่วน `bpy` ใช้ตัวที่มากับ Blender |
 | [ffmpeg-video](ffmpeg-video/SKILL.md) | ค้นฟุตเทจ รูป และเพลงฟรีตามบรีฟไทย เรนเดอร์เป็น MP4 พร้อมเครดิต หรือตัดต่อวิดีโอเดิม | FFmpeg, ffprobe, H.264, AAC และ libass | ติดตั้ง FFmpeg บนเครื่อง ให้เรียก `ffmpeg` และ `ffprobe` จาก PATH ได้ ใช้ Python 3 สำหรับตัวสร้างคลิปจากบรีฟ JSON และฟอนต์ไทยสำหรับคำบรรยาย |
+| [web-traffic](web-traffic/SKILL.md) | วางแผนเพิ่มคนเข้าเว็บ ร่างโพสต์ ค้นเว็บทราฟฟิกฟรี ตรวจเงื่อนไขเครดิต เตรียมลิงก์หรือส่งผ่านแบบฟอร์มที่รองรับ และติดตามผล | ใช้รายงาน Search Console หรือ Analytics ได้ถ้ามี | วางแผนจากบรีฟในเครื่องได้ การส่งเว็บใช้ URL สาธารณะ อินเทอร์เน็ต และบัญชีตามเงื่อนไขผู้ให้บริการ |
 
 ## ติดตั้งบน Windows
 
@@ -23,7 +24,7 @@ git clone https://github.com/tarasak2568/Yuskills.git
 cd Yuskills
 ```
 
-เปิด PowerShell ในโฟลเดอร์ที่มี README นี้ แล้วติดตั้งทั้ง 7 สกิลให้ผู้ช่วยทั้งสามด้วยคำสั่งเดียว
+เปิด PowerShell ในโฟลเดอร์ที่มี README นี้ แล้วติดตั้งทั้ง 8 สกิลให้ผู้ช่วยทั้งสามด้วยคำสั่งเดียว
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-skills.ps1 -Agent all
@@ -54,6 +55,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-skills.ps1 -Ag
 
 ## ตัวอย่างคำสั่งภาษาไทย
 
+- **web-traffic** — “ช่วยเพิ่มคนเข้าหน้าเมนูร้านกาแฟจากเพจ Facebook ภายใน 30 วัน ร่างโพสต์แรกให้พร้อมใช้ แล้วบอกว่าจะวัดคนเข้าเว็บกับยอดจองอย่างไร”
 - **web-design** — “ออกแบบเว็บร้านกาแฟ 3 แนว ให้เปิดเทียบกันได้ แล้วทำ DESIGN.md ของแนวที่เลือก”
 - **web-build** — “สร้างหน้าเว็บร้านกาแฟตาม DESIGN.md ให้เมนูอ่านง่ายบนมือถือ”
 - **ค้นธีมแล้วเปิดพรีวิว** — “ใช้ web-build หาธีมฟรีสำหรับแดชบอร์ดร้านกาแฟใน Next.js + TypeScript ทำหน้าสรุปยอดขายภาษาไทยที่สลับช่วงเวลาได้ แล้วเปิดตัวอย่างให้ดูเลย”

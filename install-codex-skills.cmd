@@ -4,7 +4,7 @@ set "target=%USERPROFILE%\.codex\skills"
 if defined CODEX_HOME set "target=%CODEX_HOME%\skills"
 if not "%~1"=="" set "target=%~f1"
 
-for %%S in (web-build web-design web-decorate web-seo blender-model adobe-graphic-design ffmpeg-video) do (
+for %%S in (web-build web-design web-decorate web-seo web-traffic blender-model adobe-graphic-design ffmpeg-video) do (
     if not exist "%~dp0%%S\SKILL.md" goto :failed
     robocopy "%~dp0%%S" "%target%\%%S" /E /R:1 /W:1 /NFL /NDL /NJH /NJS /NP
     if errorlevel 8 goto :failed
