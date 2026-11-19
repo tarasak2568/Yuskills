@@ -17,7 +17,8 @@
     --sitemap N      หยิบ N หน้าจาก sitemap ของเว็บมาตรวจด้วย (กระจายทั่ว sitemap)
                      เหมาะกับเว็บใหญ่ที่หน้ามาจากฐานข้อมูล จะได้เห็นหน้าทุกชนิด ไม่ใช่แค่หน้าที่เมนูลิงก์ถึง
     --site-root DIR  โฟลเดอร์รากของเว็บ ใช้แปลงลิงก์ที่ขึ้นต้นด้วย / (ค่าเริ่มต้น: โฟลเดอร์เป้าหมาย)
-    --out FILE       เขียนรายงานเป็นไฟล์ Markdown (UTF-8) ด้วย
+    --url-list FILE  ตรวจ URL จากไฟล์ UTF-8 หนึ่ง URL ต่อบรรทัด ใช้รายการเดิมตรวจซ้ำหลังแก้
+    --out FILE       บันทึกรายงาน UTF-8 เป็น Markdown หรือ JSON เมื่อใช้ --json
     --json           พิมพ์ผลเป็น JSON แทนรายงาน
 
 รหัสออก: 0 = ไม่มีข้อ "ต้องแก้"   1 = มีข้อ "ต้องแก้"   2 = ใช้คำสั่งผิดหรือเปิดเป้าหมายไม่ได้
@@ -50,8 +51,8 @@ PLACEHOLDERS = ("lorem ipsum", "ชื่อธุรกิจ", "ชื่อ�
 GENERIC_ANCHORS = {"คลิกที่นี่", "คลิก", "ที่นี่", "อ่านต่อ", "ดูเพิ่มเติม", "click here", "here", "read more", "more"}
 BIG_IMAGE_BYTES = 300 * 1024
 
-TITLE_MIN, TITLE_MAX = 15, 60
-DESC_MIN, DESC_MAX = 70, 160
+TITLE_MAX = 60
+DESC_MAX = 160
 THIN_TEXT_CHARS = 300
 
 
@@ -217,22 +218,20 @@ def check_page(html, page_id, base_url=None, file_path=None, site_root=None):
         n = display_len(title)
         if len(parser.titles) > 1:
             add(WARN, f"มี <title> {len(parser.titles)} อัน ควรมีอันเดียว")
-        if n < TITLE_MIN:
-            add(WARN, f"title สั้นไป ({n} ตัวอักษร) — เพิ่มคำที่คนใช้ค้นหาและชื่อแบรนด์")
-        elif n > TITLE_MAX:
-            add(WARN, f"title ยาว {n} ตัวอักษร อาจถูกตัดในผลค้นหา (ประมาณ {TITLE_MAX}) — เอาคำสำคัญไว้ต้นประโยค")
+        if n > TITLE_MAX:
+            add(INFO, f"title ยาว {n} ตัวอักษร ส่วนท้ายอาจถูกตัดตามความกว้างหน้าจอ")
 
     # --- meta description ---
     desc = meta_content(parser, name="description")
+    if sum(m.get("name", "").lower() == "description" for m in parser.metas) > 1:
+        add(WARN, "มี meta description หลายแท็ก — ตรวจทั้งเทมเพลตและค่าของหน้านี้ให้เหลือคำอธิบายเดียว")
     if desc is None or not clean(desc):
         add(WARN, "ไม่มี meta description — Google จะหยิบข้อความในหน้ามาแสดงเอง ซึ่งมักไม่ชวนคลิก")
         desc = ""
     else:
         desc = clean(desc)
         n = display_len(desc)
-        if n < DESC_MIN:
-            add(INFO, f"meta description สั้น ({n} ตัวอักษร) — ใช้พื้นที่ได้ถึงราว {DESC_MAX}")
-        elif n > DESC_MAX:
+        if n > DESC_MAX:
             add(INFO, f"meta description ยาว {n} ตัวอักษร ส่วนท้ายอาจถูกตัด (ประมาณ {DESC_MAX})")
 
     # --- หัวข้อ ---
@@ -240,7 +239,7 @@ def check_page(html, page_id, base_url=None, file_path=None, site_root=None):
     if not h1s:
         add(ERROR, "ไม่มี <h1> — ทุกหน้าควรมีหัวข้อหลักหนึ่งอัน")
     elif len(h1s) > 1:
-        add(WARN, f"มี <h1> {len(h1s)} อัน ควรเหลืออันเดียวที่บอกหัวเรื่องของหน้า")
+        add(INFO, f"มี <h1> {len(h1s)} อัน — ตรวจว่าผู้อ่านแยกหัวเรื่องหลักของหน้าได้ชัดเจน")
     if any(not h["text"] for h in parser.headings):
         add(WARN, "มีแท็กหัวข้อที่ไม่มีข้อความ")
     previous = 0
@@ -392,8 +391,9 @@ def check_page(html, page_id, base_url=None, file_path=None, site_root=None):
 
 def fetch(url, timeout=15):
     """คืน (status, final_url, content_type, text) — status 0 เมื่อเชื่อมต่อไม่ได้"""
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,*/*"})
     try:
+        url = urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%")
+        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,*/*"})
         with urllib.request.urlopen(request, timeout=timeout) as response:
             raw = response.read(3_000_000)
             content_type = response.headers.get("Content-Type", "")
@@ -418,15 +418,22 @@ def load_robots(origin):
 
 
 def crawl(start_urls, extra_pages):
-    pages, site_issues, seen, queue = [], [], set(), list(start_urls)
+    pages, site_issues, seen, queue = [], [], set(), list(dict.fromkeys(map(normalize, start_urls)))
     hosts = {urllib.parse.urlsplit(u).netloc for u in start_urls}
-    limit = len(start_urls) + extra_pages
+    limit = len(queue) + extra_pages
     robots, skipped = {}, set()
     while queue and len(pages) < limit:
         url = normalize(queue.pop(0))
         if url in seen:
             continue
         seen.add(url)
+        parts = urllib.parse.urlsplit(url)
+        origin = f"{parts.scheme}://{parts.netloc}"
+        if origin not in robots:
+            robots[origin] = load_robots(origin)
+        if not robots[origin].can_fetch(USER_AGENT, url):
+            skipped.add(url)
+            continue
         status, final_url, content_type, text = fetch(url)
         if status == 0:
             site_issues.append((ERROR, f"เปิดไม่ได้: {url} ({text[:80]})"))
@@ -435,29 +442,32 @@ def crawl(start_urls, extra_pages):
             site_issues.append((ERROR, f"หน้าเสีย HTTP {status}: {url}"))
             continue
         if "html" not in content_type.lower():
+            site_issues.append((INFO, f"ข้าม {url} เพราะชนิดเนื้อหาเป็น {content_type or 'ชนิดที่ไม่ทราบ'}"))
             continue
         final_url = normalize(final_url)
+        if final_url != url:
+            site_issues.append((INFO, f"{url} ส่งต่อไป {final_url}"))
+            if any(p["id"] == final_url for p in pages):
+                continue
         seen.add(final_url)
         page = check_page(text, final_url, base_url=final_url)
         if final_url.rstrip("/") != url.rstrip("/"):
             page["issues"].append((INFO, f"ถูกส่งต่อมาจาก {url}"))
         pages.append(page)
+        if not extra_pages:
+            if queue:
+                time.sleep(0.3)
+            continue
         for href in page["_links"]:
             link = normalize(urllib.parse.urljoin(final_url, href))
             parts = urllib.parse.urlsplit(link)
             if parts.scheme in ("http", "https") and parts.netloc in hosts \
                     and not parts.path.lower().endswith(NON_PAGE_EXT) and link not in seen:
-                origin = f"{parts.scheme}://{parts.netloc}"
-                if origin not in robots:
-                    robots[origin] = load_robots(origin)
-                if robots[origin].can_fetch(USER_AGENT, link):
-                    queue.append(link)
-                else:
-                    skipped.add(link)
+                queue.append(link)
         if queue:
             time.sleep(0.3)
     if skipped:
-        site_issues.append((INFO, f"ไม่ได้ตรวจ {len(skipped)} ลิงก์ที่ robots.txt กันบอตไว้ (เช่น {sorted(skipped)[0]})"))
+        site_issues.extend((INFO, f"ไม่ได้ตรวจ {url} ตามกฎ robots.txt") for url in sorted(skipped))
     if queue and len(pages) >= limit:
         site_issues.append((INFO, f"ตรวจถึงจำนวนหน้าที่กำหนดแล้ว ยังเหลือลิงก์อีกอย่างน้อย {len(set(queue) - seen)} ลิงก์ — เพิ่มค่า --crawl เพื่อตรวจต่อ"))
     return pages, site_issues
@@ -588,10 +598,17 @@ def scan_folder(folder, site_root):
 
 def find_duplicates(pages):
     issues = []
-    # หน้าที่ canonical ชี้ไปที่เดียวกัน Google นับเป็นหน้าเดียว จึงไม่ถือว่าซ้ำกัน
+    # รวมกลุ่ม canonical ก่อนเปรียบเทียบข้อความระหว่างหน้าหลัก
     unique = {}
     for page in pages:
-        unique.setdefault(page.get("canonical") or page["id"], page)
+        canonical = page.get("canonical") or page["id"]
+        unique.setdefault(canonical, []).append(page)
+        page["related"] = []
+    for siblings in unique.values():
+        if len(siblings) > 1:
+            for page in siblings:
+                peer = siblings[0] if page is not siblings[0] else siblings[1]
+                page["related"].append(f"ใช้ canonical เดียวกับ {peer['id']} — ตรวจว่าเป็นเนื้อหาเดียวกันจริง")
     pointing_away = [p["id"] for p in pages if p.get("canonical") and p["id"].startswith("http")
                      and p["canonical"] != normalize(p["id"])]
     if pointing_away:
@@ -599,11 +616,18 @@ def find_duplicates(pages):
                              f"(เช่น {pointing_away[0]}) — ถูกต้องถ้าเป็นหน้าซ้ำ แต่ถ้าเป็นหน้าที่อยากให้ติดอันดับเองต้องแก้"))
     for field, label in (("title", "title"), ("description", "meta description")):
         groups = {}
-        for page in unique.values():
+        for siblings in unique.values():
+            page = siblings[0]
             if page[field]:
-                groups.setdefault(page[field], []).append(page["id"])
-        for value, ids in groups.items():
-            if len(ids) > 1:
+                groups.setdefault(page[field], []).append(siblings)
+        for value, matches in groups.items():
+            if len(matches) > 1:
+                ids = [siblings[0]["id"] for siblings in matches]
+                for siblings in matches:
+                    peer = ids[0] if siblings is not matches[0] else ids[1]
+                    for page in siblings:
+                        if page[field] == value:
+                            page["related"].append(f"{label} ซ้ำกับ {peer} — เขียนให้สื่อเนื้อหาเฉพาะของหน้านี้")
                 issues.append((WARN, f"{label} ซ้ำกัน {len(ids)} หน้า (\"{value[:50]}\"): {', '.join(ids[:4])}"
                                      " — ถ้าเป็นหน้าเดียวกันที่เปิดได้หลาย URL ให้ใส่ canonical ชี้ไป URL หลัก"))
     return issues
@@ -630,9 +654,10 @@ def build_report(pages, site_issues):
                   f"- structured data: {', '.join(page['schema']) or '—'}"]
         if len(page.get("titles", [])) > 1:
             lines.append("- title ทั้งหมดที่พบ: " + " ‖ ".join(page["titles"]))
+        lines.extend(f"- **[เทียบกับหน้าอื่น]** {msg}" for msg in page.get("related", []))
         if page["issues"]:
             lines += [f"- **[{lv}]** {msg}" for lv, msg in sorted(page["issues"], key=lambda i: order[i[0]])]
-        else:
+        elif not page.get("related"):
             lines.append("- ไม่พบปัญหาจากการตรวจอัตโนมัติ")
         lines.append("")
     lines += ["---", "ตรวจอัตโนมัติได้เฉพาะโครงสร้างหน้า ยังต้องดูเอง: เนื้อหาตอบสิ่งที่คนค้นหาหรือไม่, "
@@ -656,6 +681,24 @@ def main(argv):
             sample = int(args.pop(0))
         elif arg == "--site-root" and args:
             site_root = args.pop(0)
+        elif arg == "--url-list":
+            if not args:
+                print("ระบุชื่อไฟล์หลัง --url-list", file=sys.stderr)
+                return 2
+            list_path = args.pop(0)
+            try:
+                with open(list_path, encoding="utf-8-sig") as handle:
+                    for number, line in enumerate(handle, 1):
+                        url = line.strip()
+                        if not url or url.startswith("#"):
+                            continue
+                        parts = urllib.parse.urlsplit(url)
+                        if parts.scheme not in ("http", "https") or not parts.hostname or any(c.isspace() for c in url):
+                            raise ValueError(f"URL บรรทัดที่ {number} ไม่ถูกต้อง")
+                        targets.append(normalize(url))
+            except (OSError, ValueError) as err:
+                print(f"{list_path}: {err}", file=sys.stderr)
+                return 2
         elif arg == "--out" and args:
             out_file = args.pop(0)
         elif arg == "--json":
@@ -696,28 +739,24 @@ def main(argv):
             print(f"ไม่พบเป้าหมาย: {target}")
             return 2
     if not pages:
-        for level, message in site_issues:
-            print(f"[{level}] {message}")
-        if urls:
-            print("เปิดหน้าเว็บไม่ได้ — เช็กว่า URL ถูกและเซิร์ฟเวอร์เปิดอยู่")
-        else:
-            print("ไม่มีหน้า HTML ให้ตรวจ — ถ้าเป็นเว็บ PHP ให้ตรวจผ่าน URL")
-        return 2
+        site_issues.append((ERROR, "ไม่มีหน้า HTML ที่ตรวจได้ — ดู URL ชนิดเนื้อหา และสิทธิ์การเข้าถึง"))
 
     site_issues += find_duplicates(pages)
     for page in pages:
         page.pop("_links", None)
 
     if as_json:
-        print(json.dumps({"pages": pages, "site": site_issues}, ensure_ascii=False, indent=2))
+        report = json.dumps({"pages": pages, "site": site_issues}, ensure_ascii=False, indent=2)
     else:
         report = build_report(pages, site_issues)
-        print(report)
-        if out_file:
-            with open(out_file, "w", encoding="utf-8") as handle:
-                handle.write(report + "\n")
-            print(f"\nบันทึกรายงานที่ {out_file}")
+    print(report)
+    if out_file:
+        with open(out_file, "w", encoding="utf-8") as handle:
+            handle.write(report + "\n")
+        print(f"\nบันทึกรายงานที่ {out_file}", file=sys.stderr)
 
+    if not pages:
+        return 2
     has_error = any(lv == ERROR for lv, _ in site_issues) or any(lv == ERROR for p in pages for lv, _ in p["issues"])
     return 1 if has_error else 0
 
