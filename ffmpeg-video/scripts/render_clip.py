@@ -1,4 +1,4 @@
-"""Render a local image/text storyboard to MP4 using FFmpeg and ffprobe."""
+"""Render video, images, captions and a soundtrack to MP4 using FFmpeg and ffprobe."""
 
 import argparse
 import json
@@ -61,9 +61,25 @@ def render_scene(scene, base, work, index, width, height):
     color = "0x" + color[1:]
     text = scene.get("text", "")
     image = scene.get("image")
+    video = scene.get("video")
+    if image and video:
+        raise ValueError("Choose one image or video per scene.")
     filters = []
-    if image:
-        inputs = ["-loop", "1", "-framerate", str(FPS), "-i", media(base, image)]
+    if image or video:
+        if video:
+            source = media(base, video)
+            start = float(scene.get("start", 0))
+            if not math.isfinite(start) or start < 0:
+                raise ValueError("Video start must be a nonnegative time in seconds.")
+            if start:
+                duration = subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
+                    "format=duration", "-of", "default=nw=1:nk=1", source])
+                if start >= float(duration):
+                    raise ValueError(f"Video start is beyond the end of {source}")
+            inputs = ["-stream_loop", "-1", "-ss", str(start), "-i", source]
+            filters.append(f"fps={FPS}")
+        else:
+            inputs = ["-loop", "1", "-framerate", str(FPS), "-i", media(base, image)]
         filters += [f"scale={width}:{height}:force_original_aspect_ratio=decrease",
                     f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:{color}"]
     else:
@@ -71,12 +87,39 @@ def render_scene(scene, base, work, index, width, height):
     filters.append("setsar=1")
     if text:
         subtitle = work / f"caption-{index}.ass"
-        caption(subtitle, text, width, height, bool(image), frames)
+        caption(subtitle, text, width, height, bool(image or video), frames)
         filters.append(f"ass={subtitle.name}")
-    encode(work, [*inputs, "-vf", ",".join(filters), "-frames:v", str(frames), "-an",
+    encode(work, [*inputs, "-map", "0:V:0", "-vf", ",".join(filters), "-frames:v", str(frames), "-an",
                   "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
                   f"scene-{index}.mp4"])
     return frames
+
+
+def collect_credits(base, scenes, music):
+    entries = []
+    sources = [(s.get("image") or s.get("video"), f"Scene {i}") for i, s in enumerate(scenes, 1)]
+    sources.append((music, "Soundtrack"))
+    for source, role in sources:
+        if not source:
+            continue
+        path = (base / source).resolve()
+        record = path.with_name("credit.json")
+        if record.is_file():
+            row = json.loads(record.read_text(encoding="utf-8-sig"))
+            if row.get("file") == path.name:
+                changes = ("Excerpt or loop synchronized to video" if role == "Soundtrack"
+                           else "Resized and included in a video scene")
+                entries.append("\n".join(str(v) for v in (
+                    f"{role} — {row['title']}", row.get("creator"), row.get("attribution"),
+                    row.get("provider"), row["page"], row["license"], row["terms"], changes) if v))
+    return "\n\n".join(entries)
+
+
+def publish(source, destination):
+    if os.name == "nt":
+        source.rename(destination)
+    else:
+        os.link(source, destination)
 
 
 def render(brief, output):
@@ -91,6 +134,10 @@ def render(brief, output):
         raise ValueError("Provide at least one scene.")
     width, height = FORMATS[spec.get("format", "portrait")]
     music = media(brief.parent, spec["music"]) if spec.get("music") else None
+    credits = collect_credits(brief.parent, scenes, spec.get("music"))
+    credit_path = output.with_suffix(".credits.txt")
+    if credits and credit_path.exists():
+        raise ValueError(f"Output credits already exist: {credit_path}")
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         work = Path(tmp).resolve()
@@ -110,10 +157,16 @@ def render(brief, output):
         if ((video["width"], video["height"], video["codec_name"]) != (width, height, "h264")
                 or abs(duration - frames / FPS) > 0.1 or audio != (["aac"] if music else [])):
             raise ValueError("Output does not match the requested storyboard.")
-        if os.name == "nt":
-            result.rename(output)
-        else:
-            os.link(result, output)
+        if credits:
+            local_credit = work / "credits.txt"
+            local_credit.write_text(credits + "\n", encoding="utf-8-sig")
+            publish(local_credit, credit_path)
+        try:
+            publish(result, output)
+        except OSError:
+            if credits:
+                credit_path.unlink()
+            raise
     print(f"{output.resolve()} | {width}x{height} | {duration:.2f} s | H.264 | {', '.join(audio) or 'silent'}")
 
 
