@@ -9,6 +9,7 @@
 | [web-design](web-design/SKILL.md) | ออกแบบเว็บ 3 แนว เปิดพรีวิวเปรียบเทียบ แล้วสรุปสี ฟอนต์ และระยะห่างใน `DESIGN.md` | HTML, CSS, design tokens | เบราว์เซอร์สำหรับดูพรีวิว ใช้ Python 3 เฉพาะเมื่อเรียกสคริปต์ตรวจคอนทราสต์สี |
 | [web-build](web-build/SKILL.md) | สร้างเว็บจากบรีฟหรือ `DESIGN.md` ค้นธีมฟรีให้ตรงกับภาษา เฟรมเวิร์ก และประเภทแอป ตรวจไลเซนส์ แล้วปรับเป็นพรีวิวที่กดใช้งานได้บนมือถือและเดสก์ท็อป พร้อมฟอร์มและ SEO พื้นฐานตามโจทย์ | HTML, CSS, JavaScript หรือสแต็กของโปรเจกต์ และ GitHub API สำหรับค้นธีม | เว็บ HTML ใช้เบราว์เซอร์ ตัวค้นธีมใช้ Python 3 และอินเทอร์เน็ตโดยไม่ต้องติดตั้งแพ็กเกจเพิ่ม งาน PHP ใช้ PHP ส่วน React หรือ Next.js ใช้ Node.js และแพ็กเกจของโปรเจกต์ |
 | [web-decorate](web-decorate/SKILL.md) | ปรับหน้าเว็บเดิม เช่น ตัวอักษร สี ปุ่ม ระยะห่าง และแอนิเมชัน พร้อมตรวจหน้ามือถือและเดสก์ท็อป | CSS และ HTML/JavaScript ของเว็บเดิม | เบราว์เซอร์ และเครื่องมือที่เว็บเดิมใช้เปิดหรือ build |
+| [web-motion](web-motion/SKILL.md) | ทำให้การ์ดทยอยปรากฏเมื่อเลื่อนถึง เพิ่มจังหวะตอบสนองตอนกดปุ่ม หรือปรับการเปิดปิดเมนูให้ลื่น พร้อมรองรับการตั้งค่าลดการเคลื่อนไหว | CSS, Intersection Observer, Web Animations API หรือไลบรารีเดิมของเว็บ | เบราว์เซอร์และเครื่องมือที่โปรเจกต์ใช้อยู่ |
 | [web-seo](web-seo/SKILL.md) | ตรวจ SEO รายหน้าจากไฟล์ โฟลเดอร์ หรือ URL หา title และ description ซ้ำ แก้ต้นฉบับเมื่อเข้าถึงได้ และเทียบผลก่อน–หลัง | Python, HTML, JSON-LD, robots.txt, sitemap XML | Python 3.8 ขึ้นไปสำหรับตัวตรวจอัตโนมัติ การตรวจ URL ออนไลน์ใช้อินเทอร์เน็ต |
 | [adobe-graphic-design](adobe-graphic-design/SKILL.md) | ออกแบบโลโก้ โปสเตอร์ และแบนเนอร์ เปิดผลใน Illustrator หรือ Photoshop งาน AI ใช้พาธ ข้อความ และเลเยอร์ที่แก้ได้ งาน PSD แยกเลเยอร์และวางภาพเป็น Smart Object | Windows PowerShell, COM และ Adobe ExtendScript (JSX) | บน Windows ให้ติดตั้งและเปิดใช้งาน **Illustrator Desktop** สำหรับ AI หรือ **Photoshop Desktop** สำหรับ PSD ใช้ Python 3 เพิ่มเมื่อค้นหรือดาวน์โหลดภาพฟรี |
 | [blender-model](blender-model/SKILL.md) | เปิด Blender สร้างโมเดลตามบรีฟ หรือค้นโมเดลฟรีแล้วปรับขนาด วัสดุ และชิ้นส่วน นำเข้า GLB/glTF และบันทึกเป็น `.blend` | Python, Blender Python API (`bpy`), glTF และ Poly Haven API | **Blender Desktop** และ **Python 3** สำหรับตัวเปิดโปรแกรมและตัวค้นโมเดล ส่วน `bpy` ใช้ตัวที่มากับ Blender |
@@ -24,7 +25,7 @@ git clone https://github.com/tarasak2568/Yuskills.git
 cd Yuskills
 ```
 
-เปิด PowerShell ในโฟลเดอร์ที่มี README นี้ แล้วติดตั้งทั้ง 8 สกิลให้ผู้ช่วยทั้งสามด้วยคำสั่งเดียว
+เปิด PowerShell ในโฟลเดอร์ที่มี README นี้ แล้วติดตั้งสกิลตามรายการใน `install-codex-skills.cmd` ให้ผู้ช่วยทั้งสามด้วยคำสั่งเดียว
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-skills.ps1 -Agent all
@@ -60,6 +61,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-skills.ps1 -Ag
 - **web-build** — “สร้างหน้าเว็บร้านกาแฟตาม DESIGN.md ให้เมนูอ่านง่ายบนมือถือ”
 - **ค้นธีมแล้วเปิดพรีวิว** — “ใช้ web-build หาธีมฟรีสำหรับแดชบอร์ดร้านกาแฟใน Next.js + TypeScript ทำหน้าสรุปยอดขายภาษาไทยที่สลับช่วงเวลาได้ แล้วเปิดตัวอย่างให้ดูเลย”
 - **web-decorate** — “ปรับหน้าเมนูเดิมให้ราคาอ่านง่าย และปุ่มสั่งซื้อกดสะดวกบนมือถือ”
+- **web-motion** — เปิด Codex ในโฟลเดอร์เว็บไซต์ แล้วพิมพ์ `$web-motion ให้การ์ดเมนูค่อย ๆ เลื่อนขึ้นเมื่อเข้าจอครั้งแรก ถ้าเปิดโหมดลดการเคลื่อนไหวให้แสดงการ์ดทันที` [ดาวน์โหลดแพ็กเกจ web-motion](dist/web-motion.skill)
 - **web-seo** — “ตรวจ SEO ทุกหน้าในโฟลเดอร์นี้ แก้ชื่อหน้าที่ซ้ำ แล้วสรุปก่อนและหลังแยกตามหน้า”
 - **adobe-graphic-design** — “วาดโลโก้บ้านดอยใน Illustrator เป็นเวกเตอร์ล้วน แยกสัญลักษณ์กับตัวอักษรคนละเลเยอร์”
 - **blender-model** — “หาโมเดลเก้าอี้ไม้ฟรี เพิ่มเบาะสีเขียว ปรับความสูงรวมเป็น 45 ซม. แล้วเปิดใน Blender”
