@@ -28,7 +28,7 @@ def api(url, **params):
         return json.load(response)
 
 
-def commons(kind, query, limit):
+def commons(kind, query, limit, public_domain_only=False):
     filetype = {"video": "video", "image": "bitmap", "music": "audio"}[kind]
     data = api("https://commons.wikimedia.org/w/api.php", action="query", format="json", formatversion=2,
                generator="search", gsrsearch=query + " filetype:" + filetype, gsrnamespace=6,
@@ -43,7 +43,9 @@ def commons(kind, query, limit):
             raw = info.get("extmetadata", {}).get(key, {}).get("value", "")
             return html.unescape(re.sub(r"<[^>]+>", " ", raw)).strip()
         license_name = field("LicenseShortName")
-        if not re.fullmatch(r"Public domain|CC0(?: 1\.0)?|CC BY [\d.]+", license_name, re.I):
+        public_domain = re.fullmatch(r"Public domain|CC0(?: 1\.0)?", license_name, re.I)
+        attribution_license = re.fullmatch(r"CC BY [\d.]+", license_name, re.I)
+        if not (public_domain or (attribution_license and not public_domain_only)):
             continue
         if info.get("size", 0) > LIMIT_BYTES:
             continue
@@ -52,14 +54,15 @@ def commons(kind, query, limit):
                    terms=field("LicenseUrl") or info["descriptionurl"], attribution=field("Attribution"))
 
 
-def openverse(kind, query, limit):
+def openverse(kind, query, limit, public_domain_only=False):
     endpoint = {"image": "images", "music": "audio"}[kind]
-    params = {"q": query, "license": "cc0,pdm,by", "page_size": limit}
+    licenses = ("cc0", "pdm") if public_domain_only else ("cc0", "pdm", "by")
+    params = {"q": query, "license": ",".join(licenses), "page_size": limit}
     if kind == "music":
         params["category"] = "music"
     data = api(f"https://api.openverse.org/v1/{endpoint}/", **params)
     for row in data["results"]:
-        if row.get("license") in ("cc0", "pdm", "by"):
+        if row.get("license") in licenses:
             yield dict(kind=kind, title=row["title"], provider=row["source"], creator=row.get("creator"),
                        page=row["foreign_landing_url"], url=row["url"], terms=row["license_url"],
                        license=" ".join(filter(None, (row["license"], row.get("license_version")))),
@@ -98,8 +101,8 @@ def check_media(path, kind):
         raise ValueError(f"Downloaded file is not a supported {kind} asset")
 
 
-def fetch(row, destination):
-    for key in ("url", "page", "terms"):
+def fetch(row, destination, local_file=None):
+    for key in (("page", "terms") if local_file else ("url", "page", "terms")):
         if urlsplit(row.get(key) or "").scheme not in ("http", "https"):
             raise ValueError("Missing source URL: " + key)
     if not row.get("title") or not row.get("license") or row.get("kind") not in KINDS:
@@ -110,10 +113,12 @@ def fetch(row, destination):
     with tempfile.TemporaryDirectory(dir=destination.parent) as temp:
         stage = Path(temp) / "asset"
         stage.mkdir()
-        suffix = Path(urlsplit(row["url"]).path).suffix.lower()
+        source_path = local_file or Path(urlsplit(row["url"]).path)
+        suffix = source_path.suffix.lower()
         name = "media" + (suffix if re.fullmatch(r"\.[a-z0-9]{1,5}", suffix) else ".bin")
         path = stage / name
-        with request(row["url"]) as response, path.open("xb") as handle:
+        source = local_file.open("rb") if local_file else request(row["url"])
+        with source as response, path.open("xb") as handle:
             total = 0
             for block in iter(lambda: response.read(1024 * 1024), b""):
                 total += len(block)
@@ -132,28 +137,37 @@ def main():
     search = sub.add_parser("search")
     search.add_argument("kind", choices=KINDS)
     search.add_argument("query")
+    search.add_argument("--public-domain-only", action="store_true",
+                        help="Only return candidates marked CC0 or public domain by the source")
     search.add_argument("--limit", type=int, choices=range(1, 31), default=8)
     search.add_argument("--out", type=Path, required=True)
     select = sub.add_parser("fetch")
     select.add_argument("catalog", type=Path)
     select.add_argument("number", type=int)
     select.add_argument("--dir", type=Path, required=True)
-    direct = sub.add_parser("import-url")
-    direct.add_argument("kind", choices=KINDS)
-    for key in ("title", "creator", "page", "url", "license", "terms", "provider"):
-        direct.add_argument("--" + key, required=True)
-    direct.add_argument("--dir", type=Path, required=True)
+    for command in ("import-url", "import-file"):
+        direct = sub.add_parser(command)
+        direct.add_argument("kind", choices=KINDS)
+        for key in ("title", "creator", "page", "license", "terms", "provider"):
+            direct.add_argument("--" + key, required=True)
+        direct.add_argument("--attribution", help="Exact credit requested by the source")
+        if command == "import-url":
+            direct.add_argument("--url", required=True)
+        else:
+            direct.add_argument("--file", type=Path, required=True, help="File downloaded from the source page")
+        direct.add_argument("--dir", type=Path, required=True)
     args = parser.parse_args()
     if args.action == "search":
         rows = []
-        sources = [commons]
+        catalog_options = {"public_domain_only": args.public_domain_only}
+        sources = [(commons, catalog_options)]
         if args.kind != "video":
-            sources.append(openverse)
-        if args.kind != "music" and os.environ.get("PEXELS_API_KEY"):
-            sources.append(pexels)
-        for source in sources:
+            sources.append((openverse, catalog_options))
+        if not args.public_domain_only and args.kind != "music" and os.environ.get("PEXELS_API_KEY"):
+            sources.append((pexels, {}))
+        for source, options in sources:
             try:
-                rows.extend(source(args.kind, args.query, args.limit))
+                rows.extend(source(args.kind, args.query, args.limit, **options))
             except (OSError, ValueError, KeyError) as err:
                 print(f"{source.__name__}: {err}", file=sys.stderr)
         if not rows:
@@ -168,7 +182,8 @@ def main():
             raise ValueError("Invalid candidate number.")
         fetch(rows[args.number - 1], args.dir)
     else:
-        fetch({k: v for k, v in vars(args).items() if k not in ("dir", "action")}, args.dir)
+        row = {k: v for k, v in vars(args).items() if k not in ("dir", "action", "file") and v is not None}
+        fetch(row, args.dir, getattr(args, "file", None))
 
 
 if __name__ == "__main__":
