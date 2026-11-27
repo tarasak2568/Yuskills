@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สตูลไม้ทรงกลม</title>
+<script type="importmap">
+{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#302b24;background:#f5f2eb;font:1rem/1.65 system-ui,sans-serif}
+main{max-width:64rem;margin:5vh auto;padding:1.25rem}h1{font-size:clamp(2rem,5vw,3.8rem);margin:0 0 1rem}
+.stage{position:relative;aspect-ratio:3/2;background:#e8e2d7;overflow:hidden;border-radius:1rem}
+.stage img,.stage canvas{width:100%;height:100%;display:block;object-fit:contain}.stage canvas{position:absolute;inset:0}
+.controls{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin:1rem 0}
+button,select{font:inherit;color:inherit;background:transparent;border:1px solid #827463;border-radius:.5rem;padding:.55rem 1rem}
+button{cursor:pointer;background:#43392c;color:white}label{display:inline-flex;align-items:center;gap:.5rem}
+:focus-visible{outline:3px solid #2069b5;outline-offset:-3px}[hidden]{display:none!important}
+</style>
+<main>
+  <h1>สตูลไม้ทรงกลม</h1>
+  <div class="stage" id="stage"><img src="product/stool.png" alt="สตูลไม้หน้ากลม ขากางสี่ขา มองเฉียงจากด้านหน้า" width="900" height="600"></div>
+  <div class="controls">
+    <button id="open" type="button">ดูแบบ 3D</button>
+    <label id="finish-control" hidden>สีไม้ <select id="finish"><option value="natural">ไม้ธรรมชาติ</option><option value="walnut">วอลนัต</option></select></label>
+    <button id="reset" type="button" hidden>คืนมุมกล้อง</button>
+  </div>
+  <p role="status" id="status" aria-live="polite"></p>
+</main>
+<script type="module">
+const open = document.querySelector('#open');
+const status = document.querySelector('#status');
+open.addEventListener('click', async () => {
+  open.disabled = true;
+  status.textContent = 'กำลังโหลดโมเดล…';
+  try {
+    const { start } = await import('./viewer.js');
+    await start();
+    open.hidden = true;
+    status.textContent = 'ลากเพื่อหมุน เลื่อนล้อหรือจีบสองนิ้วเพื่อซูม ใช้ปุ่มลูกศรเพื่อหมุน และปุ่ม + หรือ − เพื่อซูม';
+  } catch (error) {
+    console.error(error);
+    status.textContent = 'เปิดภาพ 3D ไม่สำเร็จ ยังดูภาพสินค้าได้ หรือลองเปิด 3D อีกครั้ง';
+    open.disabled = false;
+  }
+});
+</script>
+</html>

@@ -8,9 +8,10 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-import tempfile
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
+
+from render_workspace import render_workspace
 
 
 KINDS = ("video", "image", "music")
@@ -110,8 +111,8 @@ def fetch(row, destination, local_file=None):
     if destination.exists():
         raise ValueError("Choose a new destination folder.")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=destination.parent) as temp:
-        stage = Path(temp) / "asset"
+    with render_workspace(destination.parent) as work:
+        stage = work / "asset"
         stage.mkdir()
         source_path = local_file or Path(urlsplit(row["url"]).path)
         suffix = source_path.suffix.lower()

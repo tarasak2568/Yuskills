@@ -1,4 +1,5 @@
 # Workspace & local artifacts
+.env
 debug.log
 *.log
 .claude/

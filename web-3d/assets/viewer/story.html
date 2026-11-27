@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สตูลหนึ่งตัว · สามมุมมอง</title>
+<script type="importmap">
+{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f2eb;color:#302b24;font:1.1rem/1.7 system-ui,sans-serif}
+main{max-width:80rem;margin:auto;display:grid;grid-template-columns:1fr 1.15fr;align-items:start;gap:4vw;padding:0 4vw}
+header,section{min-height:90vh;display:grid;align-content:center}h1,h2{line-height:1.25;margin:0}
+h1{font-size:clamp(2.2rem,6vw,6rem)}h2{font-size:clamp(1.8rem,4vw,4rem)}p{max-width:32ch}
+aside{position:sticky;top:12vh;margin-top:12vh}.stage{position:relative;aspect-ratio:4/5;border-radius:1rem;overflow:hidden;background:#e8e2d7}
+img,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}a{color:inherit}
+button{font:inherit;background:#44382c;color:white;padding:.5rem 1rem;border:0;border-radius:.5rem;cursor:pointer}
+@media(max-width:700px){main{display:flex;flex-direction:column;gap:0}aside{order:-1;top:0;width:100%;margin:0;background:#f5f2eb;padding:.5rem 0;z-index:1}
+.stage{height:35svh;aspect-ratio:auto}aside p{margin:.2rem 0}section,header{min-height:72svh;align-content:start;padding-top:8vh}}
+</style>
+<main>
+  <article>
+    <header data-view="35"><h1>สตูลหนึ่งตัว<br>สามมุมมอง</h1><p>เลื่อนชมรูปทรงของสตูล ตั้งแต่หน้าไม้โค้งมนลงมาถึงโครงขา</p></header>
+    <section data-view="95"><h2>ขอบที่รับกับมือ</h2><p>ขอบมนล้อมหน้าไม้ทรงกลม ลายไม้ทอดต่อไปจนถึงริมที่นั่ง</p></section>
+    <section data-view="175"><h2>ใต้ที่นั่ง</h2><p>ขาทั้งสี่ค่อย ๆ กางออก คานไม้ยึดขาแต่ละคู่เข้าด้วยกัน</p><a href="index.html">หมุนดูเองและเลือกสีไม้</a></section>
+  </article>
+  <aside><div class="stage" id="stage"><img src="product/stool.png" alt="สตูลไม้ทรงกลมและคานระหว่างขาไม้"></div>
+    <button id="tour" type="button">ชมตามมุมกล้อง 3D</button><p role="status" id="status"></p></aside>
+</main>
+<script type="module">
+const tour = document.querySelector('#tour');
+const status = document.querySelector('#status');
+tour.onclick = async () => {
+  tour.disabled = true;
+  status.textContent = 'กำลังโหลดโมเดล…';
+  try {
+    const { start } = await import('./viewer.js');
+    await start({ story: true });
+    tour.hidden = true;
+    status.textContent = 'เลื่อนหน้าเพื่อชมแต่ละมุม';
+  } catch (error) {
+    console.error(error);
+    status.textContent = 'เปิดภาพ 3D ไม่สำเร็จ ยังอ่านเรื่องพร้อมภาพนิ่งได้';
+    tour.disabled = false;
+  }
+};
+</script>
+</html>

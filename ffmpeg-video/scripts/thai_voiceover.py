@@ -13,6 +13,7 @@ import sys
 import tempfile
 from urllib.request import urlopen
 import wave
+from render_workspace import render_workspace
 
 
 MODEL_URL = "https://huggingface.co/VIZINTZOR/VachanaTTS/resolve/6fa5f03a26f8ec0c0e0582e9e6812efa84d38688/"
@@ -100,7 +101,12 @@ def make_track(script, duration, work, cache, name):
     if not isinstance(readings, dict) or not all(
             key.strip() and isinstance(value, str) and value.strip() for key, value in readings.items()):
         raise ValueError("pronunciations must map nonempty spellings to nonempty spoken forms.")
-    voice = None
+    cast = {}
+    if brief.get("series"):
+        series = json.loads((script.parent / brief["series"]).read_text(encoding="utf-8-sig"))
+        cast.update(series["characters"])
+    cast.update(brief.get("speakers", {}))
+    voices = {}
     previous_end = 0
     with wave.open(str(work / "narration.wav"), "wb") as track:
         track.setparams((1, 2, RATE, 0, "NONE", ""))
@@ -109,17 +115,25 @@ def make_track(script, duration, work, cache, name):
             if not previous_end <= start < end <= duration + 0.001:
                 raise ValueError(f"Cue {index}: check timing, overlap and video duration.")
             previous_end = end
+            speaker = cue.get("speaker")
+            if speaker is not None and speaker not in cast:
+                raise ValueError(f"Cue {index}: unknown speaker {speaker!r}.")
+            profile = cast.get(speaker, {})
             text = cue.get("text", "")
             if not isinstance(text, str) or bool(cue.get("file")) == bool(text.strip()):
                 raise ValueError(f"Cue {index}: provide either text or a voice recording.")
             if cue.get("file"):
                 source = script.parent / cue["file"]
             else:
-                if voice is None:
-                    voice = load_voice(cache, name)
+                voice_name = profile.get("voice", name)
+                if voice_name not in VOICE_HASHES:
+                    raise ValueError(f"Cue {index}: unknown voice {voice_name!r}.")
+                if voice_name not in voices:
+                    voices[voice_name] = load_voice(cache, voice_name)
                 source = work / "line.wav"
-                synthesize_line(voice, text, source, cue.get("pace", brief.get("pace", 1)),
-                                cue.get("pause_ms", brief.get("pause_ms", 180)), readings)
+                pace = cue.get("pace", profile.get("pace", brief.get("pace", 1)))
+                pause = cue.get("pause_ms", profile.get("pause_ms", brief.get("pause_ms", 180)))
+                synthesize_line(voices[voice_name], text, source, pace, pause, readings)
             pcm = subprocess.check_output(["ffmpeg", "-nostdin", "-v", "error", "-i", str(source),
                 "-map", "0:a:0", "-ac", "1", "-ar", str(RATE), "-f", "s16le", "-"])
             samples = len(pcm) // 2
@@ -129,7 +143,7 @@ def make_track(script, duration, work, cache, name):
                 raise ValueError(f"Cue {index} lasts {samples / RATE:.2f}s for a {end-start:.2f}s slot. Shorten the line.")
             track.writeframes(b"\0\0" * (round(start * RATE) - track.tell()))
             track.writeframes(pcm)
-            print(f"Cue {index}: {start:.2f} - {start + samples / RATE:.2f}s")
+            print(f"Cue {index} {speaker or ''}: {start:.2f} - {start + samples / RATE:.2f}s")
         track.writeframes(b"\0\0" * max(0, round(duration * RATE) - track.tell()))
 
 
@@ -146,8 +160,7 @@ def dub(video, script, output, cache, name):
         raise ValueError("Invalid input duration.")
     has_audio = any(s["codec_type"] == "audio" for s in info["streams"])
     output.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
-        work = Path(tmp)
+    with render_workspace(output.parent) as work:
         make_track(script, duration, work, cache, name)
         filters = "[1:a]highpass=f=65,loudnorm=I=-16:TP=-2:LRA=7,aresample=48000"
         if has_audio:
